@@ -1,0 +1,1010 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>测试素材生成器 · 图片 / 视频</title>
+<meta name="claude:search" content="在浏览器本地生成测试用图片和视频的工具。可选择 PNG、JPEG、WebP、GIF、BMP、TIFF、ICO、SVG 等格式，任意像素尺寸、宽高比和精确文件大小，也能录制 MP4 / WebM 测试视频、GIF 动图或 PNG 序列。画面有渐变、彩条、棋盘格、网格标尺、噪点等图案，类似 placeholder 图片生成器和测试卡。">
+<style>
+:root{
+  --bg:#f4f5f9;--card:#ffffff;--line:#e6e8ef;--text:#161823;--muted:#6b7080;
+  --acc:#4f46e5;--acc-soft:#eef0ff;--ok:#16a34a;--warn:#d97706;--r:16px;
+  --shadow:0 1px 2px rgba(16,24,40,.04),0 8px 24px rgba(16,24,40,.06);
+}
+@media (prefers-color-scheme:dark){
+  :root{--bg:#0c0e13;--card:#151821;--line:#252a37;--text:#e8eaf1;--muted:#8a90a2;
+  --acc:#7b7bff;--acc-soft:#22264a;--shadow:none}
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{font:14px/1.55 ui-sans-serif,system-ui,-apple-system,"Segoe UI","PingFang SC","Microsoft YaHei",sans-serif;background:var(--bg);color:var(--text);-webkit-font-smoothing:antialiased}
+button,input,select{font:inherit;color:inherit}
+
+/* header */
+header{display:flex;align-items:center;gap:24px;padding:18px 28px;max-width:1520px;margin:0 auto;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.logo{width:38px;height:38px;border-radius:11px;background:conic-gradient(from 210deg,#6366f1,#ec4899,#f59e0b,#10b981,#06b6d4,#6366f1);position:relative;box-shadow:var(--shadow)}
+.logo::after{content:"";position:absolute;inset:9px;border-radius:5px;background:var(--card);opacity:.92}
+.brand h1{font-size:17px;margin:0;letter-spacing:.01em}
+.brand p{margin:0;color:var(--muted);font-size:12.5px}
+.seg{display:inline-flex;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:3px;gap:2px;box-shadow:var(--shadow)}
+.seg button{border:0;background:transparent;padding:7px 20px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:600;transition:.15s}
+.seg button.on{background:var(--acc);color:#fff}
+.local{display:flex;align-items:center;gap:8px;font-size:12.5px;color:var(--muted)}
+.local i{width:8px;height:8px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 4px color-mix(in srgb,var(--ok) 18%,transparent)}
+
+/* layout */
+main{display:grid;grid-template-columns:370px minmax(0,1fr);gap:20px;padding:0 28px 28px;max-width:1520px;margin:0 auto}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow)}
+.panel{padding:4px 20px 20px;align-self:start;position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;scrollbar-width:thin}
+.panel section{padding:14px 0 16px;border-bottom:1px dashed var(--line)}
+.panel section:last-of-type{border-bottom:0}
+.panel h3{font-size:11.5px;letter-spacing:.09em;text-transform:uppercase;color:var(--muted);margin:2px 0 10px;font-weight:700}
+.lbl{display:block;font-size:12.5px;color:var(--muted);margin:12px 0 6px}
+.lbl:first-of-type{margin-top:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1px solid var(--line);background:transparent;padding:5px 11px;border-radius:999px;cursor:pointer;font-size:13px;transition:background .15s,border-color .15s,color .15s;white-space:nowrap}
+.chip:hover:not(:disabled){border-color:var(--acc)}
+.chip.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.chip:disabled{opacity:.35;cursor:not-allowed}
+.field{width:100%;height:36px;border:1px solid var(--line);border-radius:10px;background:var(--bg);padding:0 10px;outline:none;transition:border-color .15s}
+.field:focus{border-color:var(--acc)}
+.dims{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;align-items:end}
+.dims .unit{position:relative}
+.dims .unit span{position:absolute;right:10px;top:8px;color:var(--muted);font-size:12px;pointer-events:none}
+.dims small{display:block;font-size:11.5px;color:var(--muted);margin-bottom:4px}
+.iconbtn{height:36px;width:36px;border:1px solid var(--line);background:transparent;border-radius:10px;cursor:pointer;font-size:15px;transition:.15s}
+.iconbtn:hover{border-color:var(--acc);color:var(--acc)}
+.row{display:flex;gap:8px;align-items:center}
+.row .field{flex:1}
+.row select.field{flex:0 0 78px}
+.colors{display:flex;gap:10px;align-items:center}
+.swatch{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:10px;padding:4px 10px 4px 4px;font-size:12.5px;color:var(--muted)}
+.swatch input{width:26px;height:26px;border:0;padding:0;background:none;cursor:pointer;border-radius:6px}
+.swatch input::-webkit-color-swatch-wrapper{padding:0}
+.swatch input::-webkit-color-swatch{border:1px solid rgba(0,0,0,.1);border-radius:6px}
+.toggle{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px;font-size:13px;cursor:pointer;user-select:none}
+.toggle input{display:none}
+.toggle .sw{width:36px;height:20px;border-radius:20px;background:var(--line);position:relative;transition:.2s;flex:none}
+.toggle .sw::after{content:"";position:absolute;width:16px;height:16px;left:2px;top:2px;border-radius:50%;background:#fff;box-shadow:0 1px 2px rgba(0,0,0,.25);transition:.2s}
+.toggle input:checked+.sw{background:var(--acc)}
+.toggle input:checked+.sw::after{left:18px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+.hint{font-size:12px;color:var(--muted);margin:8px 0 0}
+.primary{width:100%;margin-top:16px;padding:13px;border:0;border-radius:12px;background:var(--acc);color:#fff;font-weight:650;font-size:15px;cursor:pointer;transition:transform .1s,filter .15s;box-shadow:0 6px 18px color-mix(in srgb,var(--acc) 35%,transparent)}
+.primary:hover{filter:brightness(1.07)}
+.primary:active{transform:scale(.99)}
+.primary:disabled{opacity:.55;cursor:progress}
+[hidden]{display:none!important}
+
+/* stage */
+.stage{display:flex;flex-direction:column;gap:20px;min-width:0}
+.view{padding:16px}
+.canvasWrap{height:min(62vh,600px);min-height:300px;border-radius:12px;display:flex;align-items:center;justify-content:center;overflow:hidden;
+  background-color:var(--bg);background-image:linear-gradient(45deg,var(--line) 25%,transparent 25%),linear-gradient(-45deg,var(--line) 25%,transparent 25%),linear-gradient(45deg,transparent 75%,var(--line) 75%),linear-gradient(-45deg,transparent 75%,var(--line) 75%);
+  background-size:20px 20px;background-position:0 0,0 10px,10px -10px,-10px 0}
+#pv{display:block;box-shadow:0 12px 32px rgba(0,0,0,.18);image-rendering:auto}
+#pv.pixel{image-rendering:pixelated}
+.meta{display:flex;flex-wrap:wrap;gap:8px 22px;padding:14px 4px 2px}
+.meta div{display:flex;flex-direction:column}
+.meta b{font-size:15px;font-variant-numeric:tabular-nums}
+.meta span{font-size:11.5px;color:var(--muted)}
+.status{padding:12px 16px;display:flex;flex-direction:column;gap:8px}
+.status p{margin:0;font-size:13px}
+.bar{height:6px;border-radius:6px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--acc);transition:width .15s}
+.results{padding:16px 18px}
+.results h2{font-size:14px;margin:0 0 10px;display:flex;justify-content:space-between;align-items:center}
+.results h2 button{border:0;background:none;color:var(--muted);cursor:pointer;font-size:12.5px}
+.results ul{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.results li{display:flex;align-items:center;gap:12px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;animation:pop .25s ease}
+@keyframes pop{from{opacity:0;transform:translateY(-4px)}}
+.badge{flex:none;min-width:48px;text-align:center;font-size:11px;font-weight:700;padding:5px 6px;border-radius:8px;background:var(--acc-soft);color:var(--acc);letter-spacing:.04em}
+.results .info{flex:1;min-width:0}
+.results .info b{display:block;font-size:13px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.results .info small{color:var(--muted);font-size:12px}
+.results .info small.warn{color:var(--warn)}
+.results .info small.good{color:var(--ok)}
+.dl{flex:none;text-decoration:none;color:var(--acc);font-weight:600;font-size:13px;border:1px solid var(--line);padding:6px 14px;border-radius:9px;transition:.15s}
+.dl:hover{border-color:var(--acc);background:var(--acc-soft)}
+.empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 0}
+footer{color:var(--muted);font-size:12px;text-align:center;padding:0 20px 26px}
+
+@media (max-width:900px){
+  main{grid-template-columns:1fr;padding:0 14px 20px}
+  header{padding:14px}
+  .panel{position:static;max-height:none;order:2}
+  .canvasWrap{height:46vh}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <div class="logo"></div>
+    <div><h1>测试素材生成器</h1><p>任意格式 · 任意像素 · 任意宽高比 · 精确文件大小</p></div>
+  </div>
+  <nav class="seg" id="modeSeg">
+    <button data-mode="image" class="on">图片</button>
+    <button data-mode="video">视频</button>
+  </nav>
+  <div class="local"><i></i>全部在本地浏览器计算，不上传任何数据</div>
+</header>
+
+<main>
+  <aside class="panel card">
+    <section>
+      <h3>尺寸</h3>
+      <label class="lbl">常用预设</label>
+      <select class="field" id="preset"></select>
+      <label class="lbl">宽 × 高（像素）</label>
+      <div class="dims">
+        <div class="unit"><input class="field" id="w" type="number" min="1" max="65535" inputmode="numeric"><span>W</span></div>
+        <button class="iconbtn" id="swap" title="交换宽高">⇄</button>
+        <div class="unit"><input class="field" id="h" type="number" min="1" max="65535" inputmode="numeric"><span>H</span></div>
+      </div>
+      <label class="lbl">宽高比（锁定后改宽自动算高）</label>
+      <div class="chips" id="ratios"></div>
+    </section>
+
+    <section>
+      <h3>画面</h3>
+      <div class="chips" id="patterns"></div>
+      <label class="lbl">颜色</label>
+      <div class="colors">
+        <label class="swatch"><input type="color" id="c1">主色</label>
+        <label class="swatch"><input type="color" id="c2">副色</label>
+        <button class="iconbtn" id="dice" title="随机配色">🎲</button>
+      </div>
+      <label class="toggle"><span>显示尺寸 / 比例文字</span><input type="checkbox" id="optLabel"><span class="sw"></span></label>
+      <label class="toggle"><span>辅助线（边框 · 中心 · 正圆，用于检查拉伸）</span><input type="checkbox" id="optGuides"><span class="sw"></span></label>
+    </section>
+
+    <section data-for="image">
+      <h3>图片格式（可多选，多个将打包 ZIP）</h3>
+      <div class="chips" id="imgFormats"></div>
+      <div id="qualityBox">
+        <label class="lbl">有损压缩质量 <b id="qVal"></b></label>
+        <input type="range" id="quality" min="1" max="100">
+      </div>
+      <label class="lbl">目标文件大小（可选，留空 = 自然大小）</label>
+      <div class="row">
+        <input class="field" id="tSize" type="number" min="0" step="any" placeholder="例如 500">
+        <select class="field" id="tUnit"><option value="1">B</option><option value="1024" selected>KB</option><option value="1048576">MB</option></select>
+      </div>
+      <p class="hint">比自然大小大时用元数据块精确填充到字节；比自然大小小时会自动降低有损质量。</p>
+    </section>
+
+    <section data-for="video" hidden>
+      <h3>视频参数</h3>
+      <label class="lbl">容器 / 编码（已按当前浏览器支持情况筛选）</label>
+      <div class="chips" id="vFormats"></div>
+      <label class="lbl">帧率 fps</label>
+      <div class="row"><div class="chips" id="fpsChips"></div><input class="field" id="fps" type="number" min="1" max="120" style="flex:0 0 70px"></div>
+      <label class="lbl">时长（秒）</label>
+      <div class="row"><div class="chips" id="durChips"></div><input class="field" id="dur" type="number" min="0.5" max="600" step="0.5" style="flex:0 0 70px"></div>
+      <div id="rateBox">
+        <label class="lbl">码率控制</label>
+        <div class="chips" id="rateModes"></div>
+        <div class="row" id="mbpsRow" style="margin-top:8px"><input class="field" id="mbps" type="number" min="0.1" step="0.1"><span class="hint" style="margin:0">Mbps</span></div>
+        <div class="row" id="vTargetRow" style="margin-top:8px"><input class="field" id="vTarget" type="number" min="0" step="any" placeholder="例如 10"><select class="field" id="vUnit"><option value="1024">KB</option><option value="1048576" selected>MB</option></select></div>
+      </div>
+      <label class="toggle" id="audioToggle"><span>音轨：每秒 1 kHz 提示音（音画同步）</span><input type="checkbox" id="optAudio"><span class="sw"></span></label>
+      <p class="hint" id="vHint"></p>
+    </section>
+
+    <button class="primary" id="go">生成并下载</button>
+  </aside>
+
+  <div class="stage">
+    <div class="card view">
+      <div class="canvasWrap" id="wrap"><canvas id="pv"></canvas></div>
+      <div class="meta" id="meta"></div>
+    </div>
+    <div class="card status" id="status" hidden><p id="statusText"></p><div class="bar"><i id="statusBar"></i></div></div>
+    <div class="card results">
+      <h2><span>生成记录</span><button id="clear">清空</button></h2>
+      <ul id="list"></ul>
+      <div class="empty" id="empty">还没有生成文件 —— 调整左侧参数后点击「生成并下载」</div>
+    </div>
+  </div>
+</main>
+<footer>纯静态单文件页面 · 图片用 Canvas + 内置 GIF / BMP / TIFF / ICO / SVG 编码器 · 视频用 MediaRecorder 实时录制</footer>
+
+<script>
+'use strict';
+/* ============ 基础工具 ============ */
+const $ = s => document.querySelector(s);
+const FONT = 'ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "PingFang SC", "Microsoft YaHei", sans-serif';
+const MONO = 'ui-monospace, "SF Mono", Menlo, Consolas, monospace';
+const tick = () => new Promise(r => setTimeout(r, 0));
+const gcd = (a, b) => { while (b) [a, b] = [b, a % b]; return a; };
+function fmtBytes(n) {
+  if (n < 1024) return n + ' B';
+  if (n < 1048576) return (n / 1024).toFixed(1) + ' KB';
+  if (n < 1073741824) return (n / 1048576).toFixed(2) + ' MB';
+  return (n / 1073741824).toFixed(2) + ' GB';
+}
+function ratioText(a, b) {
+  const g = gcd(a, b), x = a / g, y = b / g;
+  if (x <= 64 && y <= 64) return `${x}:${y}`;
+  const r = a / b;
+  for (const [p, q] of [[1,1],[4,3],[3,2],[16,9],[16,10],[21,9],[2,1],[5,4],[4,5],[3,4],[2,3],[9,16],[9,21]])
+    if (Math.abs(r / (p / q) - 1) < 0.01) return `≈${p}:${q}`;
+  return r >= 1 ? r.toFixed(2) + ':1' : '1:' + (1 / r).toFixed(2);
+}
+function niceStep(v) {
+  if (v <= 1) return 1;
+  const e = 10 ** Math.floor(Math.log10(v)), n = v / e;
+  return (n < 1.5 ? 1 : n < 3.5 ? 2 : n < 7.5 ? 5 : 10) * e;
+}
+function luminance(hex) {
+  const n = parseInt(hex.slice(1), 16);
+  return (0.299 * (n >> 16) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255;
+}
+function concat(parts) {
+  let len = 0; for (const p of parts) len += p.length;
+  const out = new Uint8Array(len); let o = 0;
+  for (const p of parts) { out.set(p, o); o += p.length; }
+  return out;
+}
+const enc = new TextEncoder();
+
+/* CRC32 */
+const CRC_T = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+function crcUpdate(crc, buf) { for (let i = 0; i < buf.length; i++) crc = CRC_T[(crc ^ buf[i]) & 255] ^ (crc >>> 8); return crc; }
+function crcZeros(crc, n) { for (let i = 0; i < n; i++) crc = CRC_T[crc & 255] ^ (crc >>> 8); return crc; }
+const crc32 = buf => (crcUpdate(0xFFFFFFFF, buf) ^ 0xFFFFFFFF) >>> 0;
+
+/* 可增长字节缓冲 */
+class Bytes {
+  constructor(n = 1 << 16) { this.b = new Uint8Array(n); this.n = 0; }
+  grow(k) { if (this.n + k > this.b.length) { const nb = new Uint8Array(Math.max(this.b.length * 2, this.n + k)); nb.set(this.b.subarray(0, this.n)); this.b = nb; } }
+  u8(v) { this.grow(1); this.b[this.n++] = v; }
+  u16(v) { this.grow(2); this.b[this.n++] = v & 255; this.b[this.n++] = (v >> 8) & 255; }
+  arr(a) { this.grow(a.length); this.b.set(a, this.n); this.n += a.length; }
+  str(s) { for (let i = 0; i < s.length; i++) this.u8(s.charCodeAt(i)); }
+  out() { return this.b.slice(0, this.n); }
+}
+
+/* ============ 状态 ============ */
+const state = {
+  mode: 'image', w: 1920, h: 1080, ratio: '16:9',
+  pattern: 'gradient', c1: '#4f46e5', c2: '#ec4899', label: true, guides: true,
+  formats: new Set(['png']), quality: 90,
+  vfmt: null, fps: 30, dur: 5, rateMode: 'auto', mbps: 8, audio: true,
+};
+
+const PRESETS = [
+  ['图标', [[16,16],[32,32],[48,48],[64,64],[128,128],[256,256],[512,512],[1024,1024]]],
+  ['横屏 / 视频标准', [[320,240,'QVGA'],[640,480,'VGA'],[854,480,'480p'],[1280,720,'HD 720p'],[1920,1080,'Full HD 1080p'],[2560,1440,'QHD 1440p'],[3840,2160,'4K UHD'],[4096,2160,'DCI 4K'],[7680,4320,'8K UHD']]],
+  ['竖屏 / 移动端', [[720,1280,'竖屏 720p'],[1080,1920,'竖屏 1080p（抖音 / Reels）'],[1080,1350,'Instagram 4:5'],[1170,2532,'iPhone 屏幕'],[1440,3200,'Android 2K 屏']]],
+  ['其它', [[1200,630,'Open Graph 分享图'],[1500,500,'横幅 Banner'],[2480,3508,'A4 @300dpi'],[2560,1080,'超宽 21:9'],[100,100],[1,1,'1×1 像素']]],
+];
+const RATIOS = ['自由','1:1','4:3','3:2','16:9','21:9','2:1','3:4','2:3','4:5','9:16'];
+const PATTERNS = [['gradient','渐变'],['bars','彩条'],['checker','棋盘格'],['grid','网格标尺'],['noise','噪点'],['solid','纯色']];
+const IMG = [
+  { id:'png',  label:'PNG',  mime:'image/png',  ext:'png' },
+  { id:'jpeg', label:'JPEG', mime:'image/jpeg', ext:'jpg',  lossy:true },
+  { id:'webp', label:'WebP', mime:'image/webp', ext:'webp', lossy:true },
+  { id:'avif', label:'AVIF', mime:'image/avif', ext:'avif', lossy:true },
+  { id:'gif',  label:'GIF',  mime:'image/gif',  ext:'gif' },
+  { id:'bmp',  label:'BMP',  mime:'image/bmp',  ext:'bmp' },
+  { id:'tiff', label:'TIFF', mime:'image/tiff', ext:'tiff' },
+  { id:'ico',  label:'ICO',  mime:'image/x-icon', ext:'ico' },
+  { id:'svg',  label:'SVG',  mime:'image/svg+xml', ext:'svg' },
+];
+IMG.forEach(f => f.ok = !['webp','avif'].includes(f.id));
+
+const VCANDS = [
+  { id:'mp4-h264', label:'MP4 · H.264', ext:'mp4', box:'mp4', v:['video/mp4;codecs=avc1.640028','video/mp4;codecs=avc1.4d0028','video/mp4;codecs=avc1.42E01E','video/mp4;codecs=avc1'], a:['mp4a.40.2','opus'] },
+  { id:'mp4-hevc', label:'MP4 · H.265', ext:'mp4', box:'mp4', v:['video/mp4;codecs=hvc1.1.6.L120.90','video/mp4;codecs=hev1.1.6.L120.90'], a:['mp4a.40.2','opus'] },
+  { id:'mp4-av1',  label:'MP4 · AV1',  ext:'mp4', box:'mp4', v:['video/mp4;codecs=av01.0.08M.08','video/mp4;codecs=av01'], a:['opus','mp4a.40.2'] },
+  { id:'mp4-vp9',  label:'MP4 · VP9',  ext:'mp4', box:'mp4', v:['video/mp4;codecs=vp09.00.40.08','video/mp4;codecs=vp9'], a:['opus'] },
+  { id:'webm-vp9', label:'WebM · VP9', ext:'webm', box:'ebml', v:['video/webm;codecs=vp9'], a:['opus'] },
+  { id:'webm-vp8', label:'WebM · VP8', ext:'webm', box:'ebml', v:['video/webm;codecs=vp8'], a:['opus','vorbis'] },
+  { id:'webm-av1', label:'WebM · AV1', ext:'webm', box:'ebml', v:['video/webm;codecs=av01','video/webm;codecs=av1'], a:['opus'] },
+  { id:'mkv-h264', label:'MKV · H.264', ext:'mkv', box:'ebml', v:['video/x-matroska;codecs=avc1'], a:['opus'] },
+];
+let VFMTS = [];
+
+/* ============ 绘制器（Canvas / SVG 共用同一场景） ============ */
+const measureCtx = document.createElement('canvas').getContext('2d');
+function fontStr(size, weight, mono) { return `${weight} ${size}px ${mono ? MONO : FONT}`; }
+function measure(str, size, weight, mono) { measureCtx.font = fontStr(size, weight, mono); return measureCtx.measureText(str).width; }
+
+const noiseCache = { key: '', data: null };
+function noiseData(ctx, W, H) {
+  const key = W + 'x' + H;
+  if (noiseCache.key === key) return noiseCache.data;
+  const id = ctx.createImageData(W, H), u = new Uint32Array(id.data.buffer);
+  let x = 0x9E3779B9 | 0;
+  for (let i = 0; i < u.length; i++) { x ^= x << 13; x ^= x >>> 17; x ^= x << 5; u[i] = x | 0xFF000000; }
+  noiseCache.key = key; noiseCache.data = id; return id;
+}
+
+function canvasPainter(ctx, s) {
+  ctx.setTransform(s, 0, 0, s, 0, 0);
+  return {
+    s,
+    rect(x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); },
+    rects(list, fill) { ctx.fillStyle = fill; ctx.beginPath(); for (const r of list) ctx.rect(r[0], r[1], r[2], r[3]); ctx.fill(); },
+    grad(x1, y1, x2, y2, stops) { const g = ctx.createLinearGradient(x1, y1, x2, y2); for (const [o, c] of stops) g.addColorStop(o, c); return g; },
+    lines(segs, c, lw) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); for (const [a, b, d, e] of segs) { ctx.moveTo(a, b); ctx.lineTo(d, e); } ctx.stroke(); },
+    strokeRect(x, y, w, h, c, lw) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.strokeRect(x, y, w, h); },
+    circle(cx, cy, r, c, lw) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.beginPath(); ctx.arc(cx, cy, r, 0, Math.PI * 2); ctx.stroke(); },
+    arc(cx, cy, r, a0, a1, c, lw) { ctx.strokeStyle = c; ctx.lineWidth = lw; ctx.lineCap = 'round'; ctx.beginPath(); ctx.arc(cx, cy, r, a0, a1); ctx.stroke(); ctx.lineCap = 'butt'; },
+    rrect(x, y, w, h, r, fill) { ctx.fillStyle = fill; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); ctx.fill(); },
+    text(str, x, y, size, weight, c, align = 'center', base = 'middle', mono = false) {
+      ctx.font = fontStr(size, weight, mono); ctx.fillStyle = c; ctx.textAlign = align; ctx.textBaseline = base; ctx.fillText(str, x, y);
+    },
+    noise() { ctx.putImageData(noiseData(ctx, ctx.canvas.width, ctx.canvas.height), 0, 0); },
+  };
+}
+
+function svgPainter(W, H) {
+  const defs = [], body = []; let gid = 0;
+  const esc = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const n = v => +v.toFixed(2);
+  const col = (c, attr) => {
+    if (c.startsWith('url(')) return `${attr}="${c}"`;
+    const m = c.match(/^rgba\(([^,]+),([^,]+),([^,]+),([^)]+)\)$/);
+    return m ? `${attr}="rgb(${m[1]},${m[2]},${m[3]})" ${attr}-opacity="${m[4].trim()}"` : `${attr}="${c}"`;
+  };
+  return {
+    s: 1,
+    rect(x, y, w, h, fill) { body.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" ${col(fill, 'fill')}/>`); },
+    rects(list, fill) { body.push(`<path ${col(fill, 'fill')} d="${list.map(r => `M${n(r[0])} ${n(r[1])}h${n(r[2])}v${n(r[3])}h${n(-r[2])}z`).join('')}"/>`); },
+    grad(x1, y1, x2, y2, stops) {
+      const id = 'g' + (gid++);
+      defs.push(`<linearGradient id="${id}" gradientUnits="userSpaceOnUse" x1="${n(x1)}" y1="${n(y1)}" x2="${n(x2)}" y2="${n(y2)}">${stops.map(([o, c]) => `<stop offset="${o}" stop-color="${c}"/>`).join('')}</linearGradient>`);
+      return `url(#${id})`;
+    },
+    lines(segs, c, lw) { body.push(`<path fill="none" ${col(c, 'stroke')} stroke-width="${n(lw)}" d="${segs.map(([a, b, d, e]) => `M${n(a)} ${n(b)}L${n(d)} ${n(e)}`).join('')}"/>`); },
+    strokeRect(x, y, w, h, c, lw) { body.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" fill="none" ${col(c, 'stroke')} stroke-width="${n(lw)}"/>`); },
+    circle(cx, cy, r, c, lw) { body.push(`<circle cx="${n(cx)}" cy="${n(cy)}" r="${n(r)}" fill="none" ${col(c, 'stroke')} stroke-width="${n(lw)}"/>`); },
+    arc() {},
+    rrect(x, y, w, h, r, fill) { body.push(`<rect x="${n(x)}" y="${n(y)}" width="${n(w)}" height="${n(h)}" rx="${n(r)}" ${col(fill, 'fill')}/>`); },
+    text(str, x, y, size, weight, c, align = 'center', base = 'middle', mono = false) {
+      const anchor = { center: 'middle', left: 'start', right: 'end' }[align];
+      const bl = { middle: 'central', top: 'hanging', alphabetic: 'alphabetic' }[base];
+      body.push(`<text x="${n(x)}" y="${n(y)}" font-family="${esc(mono ? MONO : FONT)}" font-size="${n(size)}" font-weight="${weight}" text-anchor="${anchor}" dominant-baseline="${bl}" ${col(c, 'fill')}>${esc(str)}</text>`);
+    },
+    noise() {
+      const c = document.createElement('canvas'); c.width = W; c.height = H;
+      const ctx = c.getContext('2d'); ctx.putImageData(noiseData(ctx, W, H), 0, 0);
+      body.push(`<image width="${W}" height="${H}" href="${c.toDataURL('image/png')}"/>`);
+    },
+    out() {
+      return `<?xml version="1.0" encoding="UTF-8"?>\n<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">\n` +
+        (defs.length ? `<defs>${defs.join('')}</defs>\n` : '') + body.join('\n') + '\n</svg>\n';
+    },
+  };
+}
+
+const BAR_TOP = ['#c0c0c0','#c0c000','#00c0c0','#00c000','#c000c0','#c00000','#0000c0'];
+const BAR_MID = ['#0000c0','#131313','#c000c0','#131313','#00c0c0','#131313','#c0c0c0'];
+
+/* 场景：所有坐标都使用真实像素 (W×H)，绘制器负责缩放 */
+function scene(p, W, H, o, fmtLabel, t, fps) {
+  const m = Math.min(W, H), px = 1 / p.s;
+  switch (o.pattern) {
+    case 'solid': p.rect(0, 0, W, H, o.c1); break;
+    case 'gradient': p.rect(0, 0, W, H, p.grad(0, 0, W, H, [[0, o.c1], [1, o.c2]])); break;
+    case 'bars': {
+      const h1 = H * 0.67, h2 = H * 0.08;
+      for (let i = 0; i < 7; i++) {
+        const x0 = Math.round(i * W / 7), x1 = Math.round((i + 1) * W / 7);
+        p.rect(x0, 0, x1 - x0, h1, BAR_TOP[i]); p.rect(x0, h1, x1 - x0, h2, BAR_MID[i]);
+      }
+      p.rect(0, h1 + h2, W, H - h1 - h2, p.grad(0, 0, W, 0, [[0, '#000000'], [1, '#ffffff']]));
+      break;
+    }
+    case 'checker': {
+      p.rect(0, 0, W, H, o.c1);
+      const c = Math.max(1, Math.round(m / 12)), list = [];
+      for (let j = 0; j * c < H; j++) for (let i = (j & 1); i * c < W; i += 2) list.push([i * c, j * c, c, c]);
+      p.rects(list, o.c2);
+      break;
+    }
+    case 'grid': {
+      p.rect(0, 0, W, H, o.c1);
+      const ink = luminance(o.c1) > 0.55 ? '0,0,0' : '255,255,255';
+      const step = niceStep(m / 6), minor = step / 5, lw = Math.max(px, m / 900);
+      if (minor * p.s >= 4) {
+        const segs = [];
+        for (let x = minor; x < W; x += minor) segs.push([x, 0, x, H]);
+        for (let y = minor; y < H; y += minor) segs.push([0, y, W, y]);
+        p.lines(segs, `rgba(${ink},0.14)`, lw * 0.7);
+      }
+      const major = [];
+      for (let x = step; x < W; x += step) major.push([x, 0, x, H]);
+      for (let y = step; y < H; y += step) major.push([0, y, W, y]);
+      p.lines(major, `rgba(${ink},0.45)`, lw * 1.4);
+      const fs = Math.max(m * 0.024, 9 * px);
+      for (let x = step; x < W - fs * 2; x += step) p.text(String(x), x + fs * 0.3, fs * 0.35, fs, 600, `rgba(${ink},0.75)`, 'left', 'top');
+      for (let y = step; y < H - fs; y += step) p.text(String(y), fs * 0.35, y + fs * 0.3, fs, 600, `rgba(${ink},0.75)`, 'left', 'top');
+      break;
+    }
+    case 'noise': p.noise(); break;
+  }
+
+  if (o.guides) {
+    const lw = Math.max(px, m / 320), cr = m * 0.07;
+    const pass = (c, w) => {
+      p.strokeRect(w / 2, w / 2, W - w, H - w, c, w);
+      p.lines([[W / 2 - cr, H / 2, W / 2 + cr, H / 2], [W / 2, H / 2 - cr, W / 2, H / 2 + cr]], c, w);
+      p.circle(W / 2, H / 2, m * 0.42, c, w);
+    };
+    pass('rgba(0,0,0,0.35)', lw * 2.6);
+    pass('rgba(255,255,255,0.92)', lw);
+  }
+
+  if (t != null) {
+    const f = Math.floor(t * fps + 1e-6), sec = t - Math.floor(t);
+    const bw = Math.max(2 * px, W * 0.006), x = ((t % 2) / 2) * W;
+    p.rect(x - bw / 2, 0, bw, H, 'rgba(255,255,255,0.85)');
+    const bs = m * 0.11, mg = m * 0.045;
+    p.rect(mg, H - mg - bs, bs, bs, sec < 0.1 ? '#ffffff' : 'rgba(0,0,0,0.45)');
+    const r = m * 0.055, cx = W - mg - r, cy = mg + r;
+    p.circle(cx, cy, r, 'rgba(0,0,0,0.4)', r * 0.28);
+    if (sec > 0.001) p.arc(cx, cy, r, -Math.PI / 2, -Math.PI / 2 + sec * Math.PI * 2, '#ffffff', r * 0.28);
+    o = Object.assign({}, o, { _tc: timecode(t, fps) + '  #' + f });
+  }
+
+  if (o.label) {
+    const lines = [[`${W} × ${H}`, 1, 700, false], [`${ratioText(W, H)} · ${fmtLabel}`, 0.36, 500, false]];
+    if (o._tc) lines.push([o._tc, 0.34, 600, true]);
+    let fs = m * 0.12;
+    let wmax = Math.max(...lines.map(l => measure(l[0], fs * l[1], l[2], l[3])));
+    if (wmax > W * 0.8) { const k = W * 0.8 / wmax; fs *= k; wmax *= k; }
+    if (fs * 0.34 * p.s >= 4) {
+      const pad = fs * 0.42, hs = lines.map(l => fs * l[1] * 1.28), th = hs.reduce((a, b) => a + b, 0);
+      const bw2 = wmax + pad * 2, bh = th + pad * 1.4;
+      p.rrect((W - bw2) / 2, (H - bh) / 2, bw2, bh, fs * 0.28, 'rgba(15,18,30,0.62)');
+      let y = (H - th) / 2;
+      lines.forEach((l, i) => { p.text(l[0], W / 2, y + hs[i] / 2, fs * l[1], l[2], i ? 'rgba(255,255,255,0.86)' : '#ffffff', 'center', 'middle', l[3]); y += hs[i]; });
+    }
+  }
+}
+function timecode(t, fps) {
+  const f = Math.floor(t * fps + 1e-6), fr = f % Math.round(fps), s = Math.floor(f / fps);
+  const z = n => String(n).padStart(2, '0');
+  return `${z(Math.floor(s / 3600))}:${z(Math.floor(s / 60) % 60)}:${z(s % 60)}:${z(fr)}`;
+}
+
+/* ============ 图片编码器 ============ */
+const MAX_AREA = 268435456, MAX_SIDE = 32767;
+function fullCanvas(W, H, fmtLabel, t) {
+  if (W * H > MAX_AREA || W > MAX_SIDE || H > MAX_SIDE)
+    throw new Error(`尺寸 ${W}×${H} 超出浏览器画布上限（单边 ≤ ${MAX_SIDE}，总像素 ≤ 2.68 亿）；SVG 格式不受此限制`);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: false });
+  if (!ctx) throw new Error('无法创建画布（可能内存不足）');
+  scene(canvasPainter(ctx, 1), W, H, state, fmtLabel, t, state.fps);
+  return c;
+}
+async function canvasBytes(c, mime, q) {
+  const blob = await new Promise(r => c.toBlob(r, mime, q));
+  if (!blob) throw new Error('浏览器编码失败（尺寸过大或内存不足）');
+  return new Uint8Array(await blob.arrayBuffer());
+}
+function rgba(c) { return c.getContext('2d').getImageData(0, 0, c.width, c.height).data; }
+
+function encBMP(d, w, h) {
+  const row = (w * 3 + 3) & ~3, size = 54 + row * h, b = new Uint8Array(size), v = new DataView(b.buffer);
+  b[0] = 66; b[1] = 77; v.setUint32(2, size, true); v.setUint32(10, 54, true); v.setUint32(14, 40, true);
+  v.setInt32(18, w, true); v.setInt32(22, h, true); v.setUint16(26, 1, true); v.setUint16(28, 24, true);
+  v.setUint32(34, row * h, true); v.setUint32(38, 2835, true); v.setUint32(42, 2835, true);
+  for (let y = 0; y < h; y++) {
+    let s = (h - 1 - y) * w * 4, o = 54 + y * row;
+    for (let x = 0; x < w; x++, s += 4, o += 3) { b[o] = d[s + 2]; b[o + 1] = d[s + 1]; b[o + 2] = d[s]; }
+  }
+  return b;
+}
+function encTIFF(d, w, h) {
+  const off = 180, data = w * h * 3, b = new Uint8Array(off + data), v = new DataView(b.buffer);
+  b.set([0x49, 0x49, 42, 0]); v.setUint32(4, 8, true);
+  const tags = [[256,4,1,w],[257,4,1,h],[258,3,3,158],[259,3,1,1],[262,3,1,2],[273,4,1,off],[277,3,1,3],[278,4,1,h],[279,4,1,data],[282,5,1,164],[283,5,1,172],[296,3,1,2]];
+  v.setUint16(8, tags.length, true);
+  let p = 10;
+  for (const [tg, ty, cnt, val] of tags) {
+    v.setUint16(p, tg, true); v.setUint16(p + 2, ty, true); v.setUint32(p + 4, cnt, true);
+    if (ty === 3 && cnt === 1) v.setUint16(p + 8, val, true); else v.setUint32(p + 8, val, true);
+    p += 12;
+  }
+  v.setUint32(p, 0, true);
+  v.setUint16(158, 8, true); v.setUint16(160, 8, true); v.setUint16(162, 8, true);
+  v.setUint32(164, 72, true); v.setUint32(168, 1, true); v.setUint32(172, 72, true); v.setUint32(176, 1, true);
+  for (let i = 0, j = off, n = w * h * 4; i < n; i += 4, j += 3) { b[j] = d[i]; b[j + 1] = d[i + 1]; b[j + 2] = d[i + 2]; }
+  return b;
+}
+function encICO(png, w, h) {
+  const b = new Uint8Array(22 + png.length), v = new DataView(b.buffer);
+  v.setUint16(2, 1, true); v.setUint16(4, 1, true);
+  b[6] = w >= 256 ? 0 : w; b[7] = h >= 256 ? 0 : h;
+  v.setUint16(10, 1, true); v.setUint16(12, 32, true); v.setUint32(14, png.length, true); v.setUint32(18, 22, true);
+  b.set(png, 22); return b;
+}
+
+/* GIF：6×7×6 调色板 + 4×4 Bayer 抖动 + LZW */
+const GIF_PAL = (() => { const p = new Uint8Array(768); let k = 0;
+  for (let r = 0; r < 6; r++) for (let g = 0; g < 7; g++) for (let b = 0; b < 6; b++) { p[k++] = Math.round(r * 51); p[k++] = Math.round(g * 42.5); p[k++] = Math.round(b * 51); }
+  return p; })();
+const BAYER = [0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5].map(v => (v / 16 - 0.47));
+function gifIndices(d, w, h) {
+  const out = new Uint8Array(w * h);
+  for (let y = 0, i = 0; y < h; y++) for (let x = 0; x < w; x++, i++) {
+    const t = BAYER[((y & 3) << 2) | (x & 3)], s = i * 4;
+    let r = Math.round(d[s] / 51 + t), g = Math.round(d[s + 1] / 42.5 + t), b = Math.round(d[s + 2] / 51 + t);
+    r = r < 0 ? 0 : r > 5 ? 5 : r; g = g < 0 ? 0 : g > 6 ? 6 : g; b = b < 0 ? 0 : b > 5 ? 5 : b;
+    out[i] = r * 42 + g * 6 + b;
+  }
+  return out;
+}
+const LZW_CODES = new Int32Array(4096 * 256), LZW_STAMP = new Int32Array(4096 * 256); let lzwGen = 0;
+function gifLZW(out, idx) {
+  const blk = new Bytes(Math.max(1024, idx.length >> 1));
+  let cur = 0, shift = 0, size = 9, next = 258;
+  const emit = c => { cur |= c << shift; shift += size; while (shift >= 8) { blk.u8(cur & 255); cur >>>= 8; shift -= 8; } };
+  lzwGen++; emit(256);
+  let prefix = idx[0];
+  for (let i = 1; i < idx.length; i++) {
+    const k = idx[i], key = (prefix << 8) | k;
+    if (LZW_STAMP[key] === lzwGen) { prefix = LZW_CODES[key]; continue; }
+    emit(prefix);
+    if (next === 4096) { emit(256); next = 258; size = 9; lzwGen++; }
+    else { if (next >= (1 << size)) size++; LZW_CODES[key] = next++; LZW_STAMP[key] = lzwGen; }
+    prefix = k;
+  }
+  emit(prefix); emit(257);
+  if (shift > 0) blk.u8(cur & 255);
+  const data = blk.out();
+  out.u8(8);
+  for (let i = 0; i < data.length; i += 255) { const n = Math.min(255, data.length - i); out.u8(n); out.arr(data.subarray(i, i + n)); }
+  out.u8(0);
+}
+function gifStart(w, h, anim) {
+  const o = new Bytes(1 << 20);
+  o.str('GIF89a'); o.u16(w); o.u16(h); o.u8(0xF7); o.u8(0); o.u8(0); o.arr(GIF_PAL);
+  if (anim) { o.u8(0x21); o.u8(0xFF); o.u8(11); o.str('NETSCAPE2.0'); o.u8(3); o.u8(1); o.u16(0); o.u8(0); }
+  return o;
+}
+function gifFrame(o, idx, w, h, delayCs) {
+  o.u8(0x21); o.u8(0xF9); o.u8(4); o.u8(0); o.u16(delayCs); o.u8(0); o.u8(0);
+  o.u8(0x2C); o.u16(0); o.u16(0); o.u16(w); o.u16(h); o.u8(0);
+  gifLZW(o, idx);
+}
+
+/* ============ 精确填充到目标字节数 ============ */
+const be32 = n => new Uint8Array([n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255]);
+function zeros(n) { return new Uint8Array(n); }
+function padTo(kind, b, P) {
+  if (P <= 0) return [b];
+  const tail = () => [b, zeros(P)];
+  switch (kind) {
+    case 'png': {
+      if (P < 12) return tail();
+      const type = enc.encode('fiLl'); let c = crcUpdate(0xFFFFFFFF, type); c = (crcZeros(c, P - 12) ^ 0xFFFFFFFF) >>> 0;
+      const end = b.length - 12;
+      return [b.subarray(0, end), be32(P - 12), type, zeros(P - 12), be32(c), b.subarray(end)];
+    }
+    case 'jpeg': {
+      const n = Math.ceil(P / 65537);
+      if (P < 4 * n) return tail();
+      const parts = [b.subarray(0, 2)];
+      for (let i = 0; i < n; i++) {
+        const seg = Math.floor(P / n) + (i < P % n ? 1 : 0), len = seg - 2;
+        const s = zeros(seg); s[0] = 0xFF; s[1] = 0xFE; s[2] = len >> 8; s[3] = len & 255; parts.push(s);
+      }
+      parts.push(b.subarray(2)); return parts;
+    }
+    case 'webp': {
+      if (P < 8) return tail();
+      const even = P % 2 === 0, total = even ? P : P - 1, payload = total - 8;
+      const head = b.slice(0, 8); new DataView(head.buffer).setUint32(4, new DataView(b.buffer, b.byteOffset).getUint32(4, true) + total, true);
+      const ch = zeros(8); ch.set(enc.encode('JUNK')); new DataView(ch.buffer).setUint32(4, payload, true);
+      const parts = [head, b.subarray(8), ch, zeros(payload)];
+      if (!even) parts.push(zeros(1));
+      return parts;
+    }
+    case 'gif': {
+      let R = P - 3; if (R < 2) return tail();
+      const body = b.subarray(0, b.length - 1), ext = new Bytes(P + 8);
+      ext.u8(0x21); ext.u8(0xFE);
+      while (R > 0) {
+        let take;
+        if (R >= 258 || R === 256) take = R === 257 ? 128 : 256;
+        else take = R;
+        if (R === 257) take = 128;
+        const n = take - 1; ext.u8(n); ext.arr(zeros(n)); R -= take;
+      }
+      ext.u8(0);
+      return [body, ext.out(), b.subarray(b.length - 1)];
+    }
+    case 'bmp': { const h = b.slice(0, 6); new DataView(h.buffer).setUint32(2, b.length + P, true); return [h, b.subarray(6), zeros(P)]; }
+    case 'svg': return [b, new Uint8Array(P).fill(0x20)];
+    case 'avif': case 'mp4': {
+      if (P < 8) return tail();
+      return [b, be32(P), enc.encode('free'), zeros(P - 8)];
+    }
+    case 'ebml': {
+      if (P < 9) return tail();
+      const h = zeros(9), n = P - 9; h[0] = 0xEC; h[1] = 0x01;
+      for (let i = 0; i < 7; i++) h[8 - i] = Math.floor(n / 2 ** (8 * i)) & 255;
+      return [b, h, zeros(n)];
+    }
+    default: return tail();
+  }
+}
+
+/* ============ ZIP（仅存储） ============ */
+function makeZip(files) {
+  const parts = [], central = []; let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), data = f.bytes, crc = crc32(data);
+    const lh = new Uint8Array(30), v = new DataView(lh.buffer);
+    v.setUint32(0, 0x04034b50, true); v.setUint16(4, 20, true); v.setUint16(6, 0x0800, true); v.setUint16(12, 0x21, true);
+    v.setUint32(14, crc, true); v.setUint32(18, data.length, true); v.setUint32(22, data.length, true); v.setUint16(26, name.length, true);
+    const ch = new Uint8Array(46), cv = new DataView(ch.buffer);
+    cv.setUint32(0, 0x02014b50, true); cv.setUint16(4, 20, true); cv.setUint16(6, 20, true); cv.setUint16(8, 0x0800, true); cv.setUint16(14, 0x21, true);
+    cv.setUint32(16, crc, true); cv.setUint32(20, data.length, true); cv.setUint32(24, data.length, true); cv.setUint16(28, name.length, true); cv.setUint32(42, off, true);
+    parts.push(lh, name, data); central.push(ch, name);
+    off += 30 + name.length + data.length;
+  }
+  const cdSize = central.reduce((a, c) => a + c.length, 0);
+  const end = new Uint8Array(22), ev = new DataView(end.buffer);
+  ev.setUint32(0, 0x06054b50, true); ev.setUint16(8, files.length, true); ev.setUint16(10, files.length, true);
+  ev.setUint32(12, cdSize, true); ev.setUint32(16, off, true);
+  return new Blob([...parts, ...central, end], { type: 'application/zip' });
+}
+
+/* ============ UI ============ */
+const el = {
+  w: $('#w'), h: $('#h'), preset: $('#preset'), c1: $('#c1'), c2: $('#c2'), quality: $('#quality'), qVal: $('#qVal'),
+  tSize: $('#tSize'), tUnit: $('#tUnit'), fps: $('#fps'), dur: $('#dur'), mbps: $('#mbps'), vTarget: $('#vTarget'), vUnit: $('#vUnit'),
+  pv: $('#pv'), wrap: $('#wrap'), meta: $('#meta'), go: $('#go'), list: $('#list'), empty: $('#empty'),
+};
+
+function chipGroup(container, items, isOn, onClick) {
+  container.innerHTML = '';
+  for (const it of items) {
+    const b = document.createElement('button');
+    b.className = 'chip' + (isOn(it) ? ' on' : ''); b.textContent = it.label; b.type = 'button';
+    if (it.disabled) { b.disabled = true; b.title = it.title || ''; }
+    b.onclick = () => { onClick(it); sync(); };
+    container.appendChild(b);
+  }
+}
+function ratioValue(r) { if (r === '自由') return null; const [a, b] = r.split(':').map(Number); return a / b; }
+function clampDim(v) { v = Math.round(+v || 1); return Math.min(65535, Math.max(1, v)); }
+
+function sync() {
+  const s = state;
+  el.w.value = s.w; el.h.value = s.h;
+  const match = PRESETS.flatMap(g => g[1]).find(p => p[0] === s.w && p[1] === s.h);
+  el.preset.value = match ? `${match[0]}x${match[1]}` : '';
+  chipGroup($('#ratios'), RATIOS.map(r => ({ id: r, label: r })), it => it.id === s.ratio, it => {
+    s.ratio = it.id; const r = ratioValue(it.id); if (r) s.h = clampDim(s.w / r);
+  });
+  chipGroup($('#patterns'), PATTERNS.map(([id, label]) => ({ id, label })), it => it.id === s.pattern, it => s.pattern = it.id);
+  el.c1.value = s.c1; el.c2.value = s.c2;
+  $('#optLabel').checked = s.label; $('#optGuides').checked = s.guides;
+
+  chipGroup($('#imgFormats'), IMG.map(f => ({ id: f.id, label: f.label, disabled: !f.ok, title: '当前浏览器不支持编码此格式' })),
+    it => s.formats.has(it.id), it => { if (s.formats.has(it.id)) { if (s.formats.size > 1) s.formats.delete(it.id); } else s.formats.add(it.id); });
+  $('#qualityBox').hidden = ![...s.formats].some(id => IMG.find(f => f.id === id).lossy);
+  el.quality.value = s.quality; el.qVal.textContent = s.quality + '%';
+
+  chipGroup($('#vFormats'), VFMTS, it => it.id === s.vfmt, it => s.vfmt = it.id);
+  chipGroup($('#fpsChips'), [24, 25, 30, 50, 60].map(v => ({ id: v, label: String(v) })), it => it.id === s.fps, it => s.fps = it.id);
+  chipGroup($('#durChips'), [1, 3, 5, 10, 30].map(v => ({ id: v, label: v + 's' })), it => it.id === s.dur, it => s.dur = it.id);
+  chipGroup($('#rateModes'), [{ id: 'auto', label: '自动' }, { id: 'mbps', label: '指定码率' }, { id: 'target', label: '目标大小' }], it => it.id === s.rateMode, it => s.rateMode = it.id);
+  el.fps.value = s.fps; el.dur.value = s.dur; el.mbps.value = s.mbps;
+  const vf = VFMTS.find(v => v.id === s.vfmt) || {};
+  const recorded = !!vf.mime;
+  $('#rateBox').hidden = !recorded; $('#audioToggle').hidden = !recorded;
+  $('#mbpsRow').hidden = s.rateMode !== 'mbps'; $('#vTargetRow').hidden = s.rateMode !== 'target';
+  $('#optAudio').checked = s.audio;
+  $('#vHint').textContent = recorded
+    ? `使用 MediaRecorder 实时录制：${s.dur} 秒视频约需 ${s.dur} 秒，录制时请保持本页面在前台。` + (vf.box === 'ebml' ? ' WebM/MKV 由浏览器直接录制，部分播放器可能显示不出总时长。' : '')
+    : vf.id === 'gif' ? 'GIF 动图逐帧编码（256 色抖动），GIF 帧率最高约 50 fps，大尺寸会比较慢且文件很大。'
+    : vf.id === 'pngseq' ? '每一帧导出为无损 PNG，按 frame_00001.png 编号打包成 ZIP。' : '';
+
+  document.querySelectorAll('#modeSeg button').forEach(b => b.classList.toggle('on', b.dataset.mode === s.mode));
+  document.querySelectorAll('[data-for]').forEach(sec => sec.hidden = sec.dataset.for !== s.mode);
+  el.go.textContent = s.mode === 'image' ? (s.formats.size > 1 ? `生成 ${s.formats.size} 种格式（ZIP）` : '生成并下载') : '开始生成视频';
+  drawPreview(); updateMeta();
+}
+
+/* 预览 */
+let previewT0 = performance.now(), rafId = 0;
+function fmtLabelNow() {
+  if (state.mode === 'image') return [...state.formats].map(id => IMG.find(f => f.id === id).label).join(' / ');
+  const vf = VFMTS.find(v => v.id === state.vfmt); return vf ? vf.label : '';
+}
+function drawPreview(t) {
+  const { w, h } = state, box = el.wrap.getBoundingClientRect();
+  const bw = Math.max(50, box.width - 40), bh = Math.max(50, box.height - 40), dpr = window.devicePixelRatio || 1;
+  const fit = Math.min(bw / w, bh / h);
+  const cssW = Math.max(1, w * fit), cssH = Math.max(1, h * fit);
+  const cw = Math.max(1, Math.min(w, Math.round(cssW * dpr))), ch = Math.max(1, Math.round(cw * h / w));
+  const c = el.pv;
+  if (c.width !== cw || c.height !== ch) { c.width = cw; c.height = ch; }
+  c.style.width = cssW + 'px'; c.style.height = cssH + 'px';
+  c.classList.toggle('pixel', cw < cssW * dpr * 0.98);
+  const ctx = c.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch);
+  scene(canvasPainter(ctx, cw / w), w, h, state, fmtLabelNow(), state.mode === 'video' ? t ?? 0 : null, state.fps);
+}
+function loop() {
+  if (state.mode !== 'video' || busy) { rafId = 0; return; }
+  drawPreview(((performance.now() - previewT0) / 1000) % state.dur);
+  rafId = requestAnimationFrame(loop);
+}
+function startLoop() { if (!rafId && state.mode === 'video') { previewT0 = performance.now(); rafId = requestAnimationFrame(loop); } }
+
+function videoBps() {
+  const s = state;
+  if (s.rateMode === 'mbps') return Math.max(100e3, s.mbps * 1e6);
+  if (s.rateMode === 'target') {
+    const tb = (+el.vTarget.value || 0) * (+el.vUnit.value);
+    if (tb > 0) return Math.max(100e3, (tb * 8 / s.dur - (s.audio ? 128e3 : 0)) * 0.96);
+  }
+  return Math.min(80e6, Math.max(500e3, s.w * s.h * s.fps * 0.1));
+}
+function updateMeta() {
+  const s = state, px = s.w * s.h;
+  const items = [[`${s.w} × ${s.h}`, '尺寸'], [ratioText(s.w, s.h), '宽高比'], [(px / 1e6).toFixed(px < 1e5 ? 4 : 2) + ' MP', '总像素'], [fmtBytes(px * 4), '未压缩 RGBA']];
+  if (s.mode === 'video') {
+    const vf = VFMTS.find(v => v.id === s.vfmt) || {}, frames = Math.max(1, Math.round(s.dur * s.fps));
+    items.push([frames + ' 帧', '帧数']);
+    if (vf.mime) { const bps = videoBps(); items.push([(bps / 1e6).toFixed(2) + ' Mbps', '视频码率'], ['≈ ' + fmtBytes(Math.round((bps + (s.audio ? 128e3 : 0)) * s.dur / 8)), '预计大小']); }
+  }
+  if (s.w * s.h > MAX_AREA || s.w > MAX_SIDE || s.h > MAX_SIDE) items.push(['⚠ 超出画布上限', s.mode === 'image' ? '仅 SVG 可生成' : '无法生成']);
+  el.meta.innerHTML = items.map(([v, k]) => `<div><b>${v}</b><span>${k}</span></div>`).join('');
+}
+
+/* 结果列表与下载 */
+const urls = [];
+/* 托管在 Claude 时用平台下载能力；本地打开时用普通 <a download> */
+const HOST_EXT = new Set('gif png jpg jpeg webp mp4 webm svg zip tif tiff'.split(' '));
+let hostDl = null, hostDlReady = null;
+if (window.claude && typeof window.claude.use === 'function') {
+  hostDl = Promise.resolve(window.claude.use('downloads')).catch(() => null);
+  hostDl.then(d => hostDlReady = d);
+}
+async function download(blob, name) {
+  const dl = hostDl && await hostDl;
+  if (!dl) {
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 60000);
+    return;
+  }
+  const ext = name.split('.').pop().toLowerCase();
+  if (!HOST_EXT.has(ext)) { blob = makeZip([{ name, bytes: new Uint8Array(await blob.arrayBuffer()) }]); name += '.zip'; }
+  try { await dl.save({ filename: name, data: blob }); }
+  catch (e) { if (e && e.code !== 'declined') status('下载失败：' + (e.message || e.code || e), 0); }
+}
+function addResult(name, blob, sub, cls = '') {
+  const url = URL.createObjectURL(blob); urls.push(url);
+  if (urls.length > 40) URL.revokeObjectURL(urls.shift());
+  const li = document.createElement('li');
+  const ext = name.split('.').pop().toUpperCase();
+  li.innerHTML = `<span class="badge"></span><div class="info"><b></b><small></small></div><a class="dl">下载</a>`;
+  li.querySelector('.badge').textContent = ext;
+  li.querySelector('b').textContent = name;
+  const sm = li.querySelector('small'); sm.textContent = sub; if (cls) sm.className = cls;
+  const a = li.querySelector('a'); a.href = url; a.download = name;
+  a.onclick = e => { if (hostDlReady) { e.preventDefault(); download(blob, name); } };
+  el.list.prepend(li); el.empty.hidden = true;
+}
+function status(text, frac) {
+  $('#status').hidden = text == null;
+  if (text != null) { $('#statusText').textContent = text; $('#statusBar').style.width = Math.round((frac || 0) * 100) + '%'; }
+}
+
+/* ============ 生成：图片 ============ */
+async function encodeImage(f, W, H) {
+  if (f.id === 'svg') {
+    const p = svgPainter(W, H); scene(p, W, H, state, f.label, null, state.fps); return { bytes: enc.encode(p.out()) };
+  }
+  const c = fullCanvas(W, H, f.label);
+  const q = state.quality / 100;
+  switch (f.id) {
+    case 'png': return { bytes: await canvasBytes(c, 'image/png'), c };
+    case 'jpeg': case 'webp': case 'avif': return { bytes: await canvasBytes(c, f.mime, q), c };
+    case 'bmp': return { bytes: encBMP(rgba(c), W, H) };
+    case 'tiff': return { bytes: encTIFF(rgba(c), W, H) };
+    case 'ico': return { bytes: encICO(await canvasBytes(c, 'image/png'), W, H) };
+    case 'gif': {
+      if (W > 65535 || H > 65535) throw new Error('GIF 单边不能超过 65535');
+      const o = gifStart(W, H, false); gifFrame(o, gifIndices(rgba(c), W, H), W, H, 0); o.u8(0x3B); return { bytes: o.out() };
+    }
+  }
+}
+async function genImages() {
+  const { w: W, h: H } = state;
+  const fmts = IMG.filter(f => state.formats.has(f.id) && f.ok);
+  const target = Math.round((+el.tSize.value || 0) * (+el.tUnit.value));
+  const files = [];
+  for (let i = 0; i < fmts.length; i++) {
+    const f = fmts[i];
+    status(`正在生成 ${f.label}（${i + 1}/${fmts.length}）…`, i / fmts.length); await tick();
+    const name = `test_${W}x${H}_${state.pattern}${target ? '_' + fmtBytes(target).replace(/\s|\./g, '') : ''}.${f.ext}`;
+    try {
+      let { bytes, c } = await encodeImage(f, W, H), note = '', cls = '';
+      if (f.id === 'ico' && (W > 256 || H > 256)) { note = '⚠ ICO 标准最大 256×256，部分软件会按 256 显示 · '; cls = 'warn'; }
+      if (target) {
+        if (bytes.length > target && f.lossy && c) {
+          let lo = 0, hi = state.quality / 100, best = null, bestQ = 0;
+          for (let k = 0; k < 9; k++) {
+            const mid = (lo + hi) / 2, b = await canvasBytes(c, f.mime, mid);
+            if (b.length <= target) { best = b; bestQ = mid; lo = mid; } else hi = mid;
+            status(`${f.label}：搜索满足目标大小的质量…（${k + 1}/9）`, (i + (k + 1) / 10) / fmts.length);
+          }
+          if (best) { bytes = best; note = `质量自动降至 ${Math.round(bestQ * 100)}% · `; }
+        }
+        if (bytes.length > target) { note += `⚠ 最小只能到 ${fmtBytes(bytes.length)}，大于目标`; cls = 'warn'; }
+        else {
+          const natural = bytes.length;
+          bytes = concat(padTo(f.id === 'ico' || f.id === 'tiff' ? 'raw' : f.id, bytes, target - natural));
+          note += `自然 ${fmtBytes(natural)} → 精确填充至 ${bytes.length.toLocaleString()} 字节`; cls = 'good';
+        }
+      }
+      const blob = new Blob([bytes], { type: f.mime });
+      files.push({ name, bytes, blob });
+      addResult(name, blob, `${W}×${H} · ${fmtBytes(bytes.length)}${note ? ' · ' + note : ''}`, cls);
+    } catch (e) {
+      addResult(name.replace(/\.\w+$/, '') + '（失败）.' + f.ext, new Blob([]), String(e.message || e), 'warn');
+    }
+  }
+  status('打包下载…', 1); await tick();
+  if (files.length === 1) download(files[0].blob, files[0].name);
+  else if (files.length > 1) {
+    const zname = `test_${W}x${H}_${state.pattern}_${files.length}formats.zip`, z = makeZip(files);
+    addResult(zname, z, `${files.length} 个文件打包 · ${fmtBytes(z.size)}`); download(z, zname);
+  }
+}
+
+/* ============ 生成：视频 ============ */
+async function genVideo() {
+  const s = state, vf = VFMTS.find(v => v.id === s.vfmt), W = s.w, H = s.h;
+  if (!vf) throw new Error('当前浏览器没有可用的视频格式');
+  if (W * H > MAX_AREA || W > MAX_SIDE || H > MAX_SIDE) throw new Error('尺寸超出浏览器画布上限');
+  const frames = Math.max(1, Math.round(s.dur * s.fps)), base = `test_${W}x${H}_${s.fps}fps_${s.dur}s_${s.pattern}`;
+
+  if (vf.id === 'gif' || vf.id === 'pngseq') {
+    const c = document.createElement('canvas'); c.width = W; c.height = H;
+    const ctx = c.getContext('2d', { willReadFrequently: true });
+    const gfps = vf.id === 'gif' ? Math.min(s.fps, 50) : s.fps, gframes = Math.max(1, Math.round(s.dur * gfps));
+    const delay = Math.max(2, Math.round(100 / gfps));
+    const o = vf.id === 'gif' ? gifStart(W, H, true) : null, pngs = [];
+    for (let i = 0; i < gframes; i++) {
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      scene(canvasPainter(ctx, 1), W, H, s, vf.label, i / gfps, gfps);
+      if (o) gifFrame(o, gifIndices(ctx.getImageData(0, 0, W, H).data, W, H), W, H, delay);
+      else pngs.push({ name: `frame_${String(i + 1).padStart(5, '0')}.png`, bytes: await canvasBytes(c, 'image/png') });
+      if (i % 2 === 0 || o) { status(`正在编码第 ${i + 1}/${gframes} 帧…`, (i + 1) / gframes); await tick(); }
+    }
+    let blob, name;
+    if (o) { o.u8(0x3B); blob = new Blob([o.out()], { type: 'image/gif' }); name = base + '.gif'; }
+    else { blob = makeZip(pngs); name = base + '_png.zip'; }
+    addResult(name, blob, `${W}×${H} · ${gframes} 帧 @ ${gfps} fps · ${fmtBytes(blob.size)}`);
+    download(blob, name); return;
+  }
+
+  // MediaRecorder 实时录制
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  c.style.cssText = 'position:fixed;left:0;top:0;width:2px;height:2px;opacity:0.01;pointer-events:none';
+  document.body.appendChild(c);
+  const ctx = c.getContext('2d');
+  const draw = t => { ctx.setTransform(1, 0, 0, 1, 0, 0); scene(canvasPainter(ctx, 1), W, H, s, vf.label, t, s.fps); };
+  draw(0);
+  const stream = c.captureStream(s.fps);
+  let actx = null, mime = vf.mime, gain = null;
+  if (s.audio && vf.amime) {
+    actx = new AudioContext(); await actx.resume();
+    const dest = actx.createMediaStreamDestination(), osc = actx.createOscillator();
+    gain = actx.createGain(); gain.gain.value = 0; osc.frequency.value = 1000;
+    osc.connect(gain).connect(dest); osc.start();
+    stream.addTrack(dest.stream.getAudioTracks()[0]); mime = vf.amime;
+  }
+  const bps = Math.round(videoBps());
+  const rec = new MediaRecorder(stream, { mimeType: mime, videoBitsPerSecond: bps, audioBitsPerSecond: 128000 });
+  const chunks = []; rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+  const stopped = new Promise(r => rec.onstop = r);
+  rec.start(500);
+  const t0 = performance.now();
+  if (gain) { const a0 = actx.currentTime; for (let k = 0; k <= s.dur; k++) { gain.gain.setValueAtTime(0.5, a0 + k); gain.gain.setValueAtTime(0, a0 + k + 0.1); } }
+  await new Promise(res => {
+    let last = -1;
+    const step = () => {
+      const el2 = (performance.now() - t0) / 1000;
+      if (el2 >= s.dur) return res();
+      const f = Math.min(frames - 1, Math.floor(el2 * s.fps));
+      if (f !== last) { last = f; draw(f / s.fps); }
+      status(`正在录制 ${vf.label}… ${el2.toFixed(1)} / ${s.dur} 秒`, el2 / s.dur);
+      setTimeout(step, 4);
+    };
+    step();
+  });
+  rec.stop(); await stopped;
+  stream.getTracks().forEach(t => t.stop()); if (actx) actx.close(); c.remove();
+  let bytes = new Uint8Array(await new Blob(chunks).arrayBuffer()), note = '', cls = '';
+  const target = s.rateMode === 'target' ? Math.round((+el.vTarget.value || 0) * (+el.vUnit.value)) : 0;
+  if (target) {
+    if (bytes.length > target) { note = ` · ⚠ 编码器输出 ${fmtBytes(bytes.length)}，超出目标，可降低目标码率重试`; cls = 'warn'; }
+    else { const nat = bytes.length; bytes = concat(padTo(vf.box, bytes, target - nat)); note = ` · 自然 ${fmtBytes(nat)} → 精确填充至 ${bytes.length.toLocaleString()} 字节`; cls = 'good'; }
+  }
+  const blob = new Blob([bytes], { type: mime.split(';')[0] }), name = base + '.' + vf.ext;
+  addResult(name, blob, `${W}×${H} · ${s.fps} fps · ${s.dur}s · ${(bps / 1e6).toFixed(2)} Mbps${actx ? ' · 含音轨' : ''} · ${fmtBytes(bytes.length)}${note}`, cls);
+  download(blob, name);
+}
+
+/* ============ 事件 ============ */
+let busy = false;
+el.go.onclick = async () => {
+  if (busy) return; busy = true; el.go.disabled = true;
+  const label = el.go.textContent; el.go.textContent = '生成中…';
+  try { state.mode === 'image' ? await genImages() : await genVideo(); status(null); }
+  catch (e) { console.error(e); status('出错：' + (e.message || e), 0); }
+  finally { busy = false; el.go.disabled = false; el.go.textContent = label; startLoop(); }
+};
+document.querySelectorAll('#modeSeg button').forEach(b => b.onclick = () => { state.mode = b.dataset.mode; sync(); startLoop(); });
+el.preset.onchange = () => {
+  if (!el.preset.value) return;
+  const [w, h] = el.preset.value.split('x').map(Number); state.w = w; state.h = h;
+  const r = RATIOS.find(r => { const v = ratioValue(r); return v && Math.abs(v - w / h) < 1e-3; });
+  state.ratio = r || '自由'; sync();
+};
+el.w.oninput = () => { if (!el.w.value) return; state.w = clampDim(el.w.value); const r = ratioValue(state.ratio); if (r) { state.h = clampDim(state.w / r); el.h.value = state.h; } drawPreview(); updateMeta(); };
+el.h.oninput = () => { if (!el.h.value) return; state.h = clampDim(el.h.value); const r = ratioValue(state.ratio); if (r) { state.w = clampDim(state.h * r); el.w.value = state.w; } drawPreview(); updateMeta(); };
+el.w.onchange = el.h.onchange = sync;
+$('#swap').onclick = () => {
+  [state.w, state.h] = [state.h, state.w];
+  if (state.ratio !== '自由') { const [a, b] = state.ratio.split(':'); state.ratio = RATIOS.includes(`${b}:${a}`) ? `${b}:${a}` : '自由'; }
+  sync();
+};
+el.c1.oninput = () => { state.c1 = el.c1.value; drawPreview(); };
+el.c2.oninput = () => { state.c2 = el.c2.value; drawPreview(); };
+$('#dice').onclick = () => {
+  const hsl = (h, s, l) => { const a = s * Math.min(l, 1 - l), f = n => { const k = (n + h / 30) % 12; return Math.round(255 * (l - a * Math.max(-1, Math.min(k - 3, 9 - k, 1)))).toString(16).padStart(2, '0'); }; return '#' + f(0) + f(8) + f(4); };
+  const h = Math.random() * 360; state.c1 = hsl(h, 0.7, 0.5); state.c2 = hsl((h + 80 + Math.random() * 120) % 360, 0.75, 0.6); sync();
+};
+$('#optLabel').onchange = e => { state.label = e.target.checked; drawPreview(); };
+$('#optGuides').onchange = e => { state.guides = e.target.checked; drawPreview(); };
+$('#optAudio').onchange = e => { state.audio = e.target.checked; updateMeta(); };
+el.quality.oninput = () => { state.quality = +el.quality.value; el.qVal.textContent = state.quality + '%'; };
+el.fps.onchange = () => { state.fps = Math.min(120, Math.max(1, +el.fps.value || 30)); sync(); };
+el.dur.onchange = () => { state.dur = Math.min(600, Math.max(0.5, +el.dur.value || 5)); sync(); };
+el.mbps.oninput = () => { state.mbps = Math.max(0.1, +el.mbps.value || 1); updateMeta(); };
+el.vTarget.oninput = el.vUnit.onchange = updateMeta;
+$('#clear').onclick = () => { el.list.innerHTML = ''; el.empty.hidden = false; urls.splice(0).forEach(u => URL.revokeObjectURL(u)); };
+new ResizeObserver(() => { if (state.mode === 'image') drawPreview(); }).observe(el.wrap);
+
+/* ============ 初始化 ============ */
+el.preset.innerHTML = '<option value="">— 自定义 —</option>' + PRESETS.map(([g, list]) =>
+  `<optgroup label="${g}">${list.map(([w, h, n]) => `<option value="${w}x${h}">${w} × ${h}${n ? '　' + n : ''}</option>`).join('')}</optgroup>`).join('');
+
+(async () => {
+  for (const f of IMG.filter(f => f.id === 'webp' || f.id === 'avif')) {
+    const c = document.createElement('canvas'); c.width = c.height = 2;
+    const b = await new Promise(r => c.toBlob(r, f.mime, 0.8));
+    f.ok = !!b && b.type === f.mime;
+  }
+  const MR = window.MediaRecorder;
+  for (const v of VCANDS) {
+    if (!MR || !HTMLCanvasElement.prototype.captureStream) break;
+    const vm = v.v.find(m => MR.isTypeSupported(m)); if (!vm) continue;
+    const am = v.a.map(a => vm.replace(/codecs=([^;]+)$/, `codecs=$1,${a}`)).find(m => MR.isTypeSupported(m));
+    VFMTS.push({ id: v.id, label: v.label, ext: v.ext, box: v.box, mime: vm, amime: am });
+  }
+  VFMTS.push({ id: 'gif', label: 'GIF 动图' }, { id: 'pngseq', label: 'PNG 序列（ZIP）' });
+  state.vfmt = VFMTS[0].id;
+  sync();
+})();
+sync();
+</script>
+</body>
+</html>
