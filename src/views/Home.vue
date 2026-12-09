@@ -9,7 +9,7 @@ import PxIcon from '../components/PxIcon.vue'
       <div class="box-h"><span class="title"><span class="en">README.TXT</span></span><span class="dots"><i /><i /><i /></span></div>
       <div class="hero-b">
         <h1><span class="en">PIXEL·KIT</span> 像素工具箱</h1>
-        <p>一组给开发 / 测试 / 设计用的小工具。纯静态网页，所有计算都在你自己的浏览器里完成，文件不会离开你的电脑。</p>
+        <p>一组给开发 / 测试 / 设计用的小工具。纯静态网页，所有计算都在你自己的浏览器里完成，生成的文件不会离开你的电脑（cURL 调试台只会把请求发往你填写的地址）。</p>
       </div>
     </section>
 

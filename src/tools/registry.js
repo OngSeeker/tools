@@ -10,4 +10,15 @@ export const tools = [
     color: 'var(--yellow)',
     component: () => import('./media-generator/MediaGenerator.vue'),
   },
+  {
+    id: 'curl-runner',
+    name: 'cURL 调试台',
+    en: 'CURL RUNNER',
+    desc: '粘贴 curl 命令直接在浏览器里发请求，响应自动格式化高亮',
+    tags: ['cURL', 'JSON', 'XML', 'HTML', 'HEADERS'],
+    icon: 'terminal',
+    color: 'var(--blue)',
+    network: true, // 会向用户填写的地址发请求
+    component: () => import('./curl-runner/CurlRunner.vue'),
+  },
 ]

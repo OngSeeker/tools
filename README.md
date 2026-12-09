@@ -1,12 +1,13 @@
 # PIXEL·KIT 像素工具箱
 
-一组纯前端小工具，Vue 3 + Vite 构建，打包后是纯静态网页。所有计算都在浏览器本地完成，不上传任何数据。
+一组纯前端小工具，Vue 3 + Vite 构建，打包后是纯静态网页。所有计算都在浏览器本地完成，不经过任何服务器。
 
 ## 已有工具
 
 | 工具 | 说明 |
 | --- | --- |
-| 测试素材生成器 | 生成任意格式（PNG / JPEG / WebP / AVIF / GIF / BMP / TIFF / ICO / SVG）、任意像素、宽高比、**精确文件大小**的测试图片；录制 MP4 / WebM / MKV 测试视频（带时间码、帧号、音画同步提示音），或导出 GIF 动图 / PNG 序列 |
+| 测试素材生成器 | 生成任意格式（PNG / JPEG / WebP / AVIF / GIF / BMP / TIFF / ICO / SVG）、任意像素、宽高比、**精确文件大小**的测试图片；录制 MP4 / WebM / MKV 测试视频（带时间码、帧号、音画同步提示音），或导出 GIF 动图 / PNG 序列；支持按数字 / 字母 / 自定义序号批量生成 |
+| cURL 调试台 | 粘贴 curl 命令（bash 或 Chrome「复制为 cURL」）直接在浏览器发请求；JSON / XML / HTML 自动格式化高亮、图片预览、二进制十六进制查看、响应头、等价 fetch 代码。受浏览器 CORS 限制，可配置代理前缀 |
 
 ## 本地开发
 
@@ -67,7 +68,10 @@ src/
     registry.js           工具注册表
     media-generator/      测试素材生成器
       MediaGenerator.vue
-      lib/                画面绘制、编码器、格式检测、生成流程
+      lib/                画面绘制、编码器、格式检测、生成流程、批量序号
+    curl-runner/          cURL 调试台
+      CurlRunner.vue
+      lib/                curl 命令解析、响应格式化
 ```
 
 ## 字体

@@ -16,7 +16,8 @@ import PxIcon from './components/PxIcon.vue'
         <PxIcon :name="t.icon" :size="14" />{{ t.name }}
       </router-link>
     </nav>
-    <div class="local"><i />100% 本地计算 · 不上传任何数据</div>
+    <div v-if="$route.meta.network" class="local net"><i />请求直接从浏览器发往目标地址</div>
+    <div v-else class="local"><i />100% 本地计算 · 不上传任何数据</div>
   </header>
   <router-view />
 </template>
@@ -45,6 +46,7 @@ import PxIcon from './components/PxIcon.vue'
 .nav .on { background: var(--ink); color: var(--yellow); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink) }
 .local { margin-left: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap }
 .local i { width: 10px; height: 10px; background: var(--green); border: var(--bd2); animation: blink 1.2s steps(2) infinite }
+.local.net i { background: var(--blue) }
 @keyframes blink { 50% { background: var(--white) } }
 @media (max-width: 860px) {
   .local, .zh { display: none }

@@ -7,7 +7,7 @@ export const router = createRouter({
   history: createWebHashHistory(),
   routes: [
     { path: '/', component: Home, meta: { title: '像素工具箱' } },
-    ...tools.map(t => ({ path: '/' + t.id, component: t.component, meta: { title: t.name, fullscreen: true } })),
+    ...tools.map(t => ({ path: '/' + t.id, component: t.component, meta: { title: t.name, fullscreen: true, network: !!t.network } })),
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })
