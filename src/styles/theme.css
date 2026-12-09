@@ -1,0 +1,195 @@
+/* ==========================================================
+   PIXEL·KIT 主题：新粗野主义（粗黑边 + 硬阴影 + 高饱和平涂）
+   × 像素风（像素字体 + 像素图标 + 方块网格 + 分段进度条）
+   所有工具共用这些变量和类名
+   ========================================================== */
+:root {
+  --ink: #111111;
+  --paper: #fff4cc;
+  --white: #ffffff;
+  --yellow: #ffd23f;
+  --pink: #ff6fb5;
+  --blue: #5b8cff;
+  --green: #38d996;
+  --orange: #ff8c42;
+  --purple: #a98bff;
+  --muted: #5d5a4f;
+  --bd: 3px solid var(--ink);
+  --bd2: 2px solid var(--ink);
+  --sh: 6px 6px 0 var(--ink);
+  --sh-s: 3px 3px 0 var(--ink);
+  --hdr: 60px;
+  --px: "Fusion Pixel 12px Proportional Simplified Chinese", "Press Start 2P", "PingFang SC", "Microsoft YaHei", monospace;
+  --px-en: "Press Start 2P", "Fusion Pixel 12px Proportional Simplified Chinese", monospace;
+  color-scheme: light;
+}
+
+* { box-sizing: border-box; min-width: 0 }
+html, body { margin: 0 }
+body {
+  font: 12px/1.5 var(--px);
+  color: var(--ink);
+  background-color: var(--paper);
+  background-image:
+    linear-gradient(rgba(17, 17, 17, .07) 2px, transparent 2px),
+    linear-gradient(90deg, rgba(17, 17, 17, .07) 2px, transparent 2px);
+  background-size: 24px 24px;
+  -webkit-font-smoothing: none;
+  font-smooth: never;
+  overflow-x: clip;
+}
+button, input, select { font: inherit; color: inherit }
+a { color: inherit }
+::selection { background: var(--yellow) }
+:focus-visible { outline: 3px dashed var(--blue); outline-offset: 2px }
+
+.en { font-family: var(--px-en); letter-spacing: .02em }
+
+/* ---------- 窗口盒子 ---------- */
+.box {
+  background: var(--white);
+  border: var(--bd);
+  box-shadow: var(--sh);
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+.box-h {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 36px;
+  padding: 0 10px;
+  border-bottom: var(--bd);
+  background: var(--yellow);
+  flex: none;
+}
+.box-h .title { font-size: 12px; font-weight: 400; margin: 0; white-space: nowrap }
+.box-h .title .en { font-size: 10px; margin-right: 8px }
+.box-h .dots { margin-left: auto; display: flex; gap: 4px }
+.box-h .dots i { width: 10px; height: 10px; border: var(--bd2); background: var(--white) }
+.box-b { padding: 12px 14px; min-height: 0 }
+
+/* ---------- 文字 ---------- */
+.lbl {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px 0 6px;
+  font-size: 12px;
+  color: var(--ink);
+}
+.lbl::before { content: ""; width: 6px; height: 6px; background: var(--ink); flex: none }
+.lbl:first-child { margin-top: 0 }
+.lbl small { color: var(--muted); font-size: 12px; margin-left: auto }
+.hint { color: var(--muted); font-size: 12px; margin: 8px 0 0 }
+
+/* ---------- 输入 ---------- */
+.field {
+  width: 100%;
+  height: 32px;
+  border: var(--bd2);
+  background: var(--white);
+  padding: 0 8px;
+  border-radius: 0;
+  outline: none;
+  box-shadow: inset 2px 2px 0 rgba(0, 0, 0, .08);
+  font-size: 12px;
+}
+.field:focus { background: #fffbe0 }
+select.field {
+  appearance: none;
+  background-image: linear-gradient(45deg, transparent 50%, var(--ink) 50%), linear-gradient(-45deg, transparent 50%, var(--ink) 50%);
+  background-size: 6px 6px;
+  background-position: calc(100% - 14px) 12px, calc(100% - 8px) 12px;
+  background-repeat: no-repeat;
+  padding-right: 26px;
+  cursor: pointer;
+}
+input[type=number].field { font-family: var(--px-en); font-size: 10px }
+input[type=range] { width: 100%; accent-color: var(--ink) }
+
+/* ---------- 按钮 ---------- */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 32px;
+  padding: 0 12px;
+  border: var(--bd2);
+  background: var(--white);
+  box-shadow: var(--sh-s);
+  cursor: pointer;
+  text-decoration: none;
+  white-space: nowrap;
+  transition: transform .06s, box-shadow .06s;
+}
+.btn:hover { background: var(--yellow) }
+.btn:active { transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink) }
+.btn.icon { width: 32px; padding: 0 }
+
+.btn-big {
+  width: 100%;
+  height: 54px;
+  border: var(--bd);
+  background: var(--pink);
+  box-shadow: var(--sh);
+  font-family: var(--px-en);
+  font-size: 13px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+  transition: transform .06s, box-shadow .06s, background .1s;
+}
+.btn-big .zh { font-family: var(--px); font-size: 12px }
+.btn-big:hover { background: var(--yellow) }
+.btn-big:active { transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink) }
+.btn-big:disabled { cursor: progress; background: #ddd; transform: translate(6px, 6px); box-shadow: 0 0 0 var(--ink) }
+
+/* ---------- 标签按钮 ---------- */
+.chips { display: flex; flex-wrap: wrap; gap: 6px }
+.chips.grid { display: grid; grid-template-columns: repeat(var(--cols, 3), minmax(0, 1fr)) }
+.chips.grid .chip { padding: 0 2px }
+.chip {
+  height: 26px;
+  padding: 0 8px;
+  border: var(--bd2);
+  background: var(--white);
+  box-shadow: 2px 2px 0 var(--ink);
+  cursor: pointer;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  transition: transform .05s, box-shadow .05s;
+}
+.chip:hover:not(:disabled) { background: #fff7cf }
+.chip:active:not(:disabled) { transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink) }
+.chip.on { background: var(--ink); color: var(--yellow); transform: translate(2px, 2px); box-shadow: 0 0 0 var(--ink) }
+.chip:disabled { opacity: .35; cursor: not-allowed; text-decoration: line-through }
+
+/* ---------- 分段进度条 ---------- */
+.pbar { height: 16px; border: var(--bd2); background: var(--white); padding: 2px }
+.pbar i {
+  display: block;
+  height: 100%;
+  background: repeating-linear-gradient(90deg, var(--green) 0 8px, transparent 8px 10px);
+  transition: width .15s steps(4);
+}
+
+/* ---------- 标签 ---------- */
+.tag {
+  display: inline-block;
+  font-family: var(--px-en);
+  font-size: 8px;
+  padding: 3px 5px;
+  border: var(--bd2);
+  background: var(--white);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * { transition: none !important; animation: none !important }
+}
