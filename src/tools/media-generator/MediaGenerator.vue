@@ -7,7 +7,8 @@ import { fmtBytes, saveBlob } from '@/shared/bytes.js'
 import { scene, canvasPainter, ratioText } from './lib/scene.js'
 import { overCanvasLimit } from './lib/encoders.js'
 import { PRESETS, RATIOS, PATTERNS, IMG, detectFormats } from './lib/formats.js'
-import { generateImages, generateVideo } from './lib/generate.js'
+import { generateImages, generateVideo, generateBatch } from './lib/generate.js'
+import { buildSeq, SEQ_MAX } from './lib/sequence.js'
 
 /* ---------------- 状态 ---------------- */
 const s = reactive({
@@ -16,6 +17,7 @@ const s = reactive({
   pattern: 'gradient', c1: '#5b3df5', c2: '#ff6fb5', label: true, guides: true,
   formats: ['png'], quality: 90, tSize: '', tUnit: 1024,
   vfmt: null, fps: 30, dur: 5, rateMode: 'auto', mbps: 8, vSize: '', vUnit: 1048576, audio: true,
+  batch: false, seqKind: 'num', seqStart: '1', seqCount: 9, seqList: 'A1, A2, B1, B2',
 })
 const caps = reactive({ img: {}, video: [] })
 const busy = ref(false)
@@ -31,6 +33,22 @@ const vOpts = computed(() => caps.video.map(v => ({ value: v.id, label: v.label 
 const fpsOpts = [24, 25, 30, 50, 60].map(v => ({ value: v, label: String(v) }))
 const durOpts = [1, 3, 5, 10, 30].map(v => ({ value: v, label: v + 's' }))
 const rateOpts = [{ value: 'auto', label: '自动' }, { value: 'mbps', label: '码率' }, { value: 'target', label: '目标大小' }]
+
+/* ---------------- 批量序号 ---------------- */
+const seqKindOpts = [{ value: 'num', label: '数字' }, { value: 'alpha', label: '字母' }, { value: 'list', label: '自定义' }]
+const seqs = computed(() => s.batch ? buildSeq({ kind: s.seqKind, start: s.seqStart, count: s.seqCount, list: s.seqList }) : [])
+const seqPreview = computed(() => {
+  const a = seqs.value.map(q => q.text)
+  return a.length <= 6 ? a.join(', ') : `${a.slice(0, 4).join(', ')} … ${a[a.length - 1]}`
+})
+function setSeqKind(k) {
+  if (k === s.seqKind) return
+  s.seqKind = k
+  if (k === 'num') s.seqStart = '1'
+  if (k === 'alpha') s.seqStart = 'A'
+}
+const batchTime = computed(() => isRecorded.value && s.mode === 'video' && seqs.value.length ? Math.ceil(seqs.value.length * s.dur) : 0)
+const sceneOpts = computed(() => ({ ...s, seq: seqs.value[0]?.text ?? null }))
 
 const vf = computed(() => caps.video.find(v => v.id === s.vfmt))
 const isRecorded = computed(() => !!vf.value?.mime)
@@ -116,7 +134,7 @@ function drawPreview(t = null) {
   c.style.imageRendering = cw < cssW * dpr * 0.98 ? 'pixelated' : 'auto'
   const ctx = c.getContext('2d')
   ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, cw, ch)
-  scene(canvasPainter(ctx, cw / s.w), s.w, s.h, s, fmtLabel.value, t, s.fps)
+  scene(canvasPainter(ctx, cw / s.w), s.w, s.h, sceneOpts.value, fmtLabel.value, t, s.fps)
 }
 function loop() {
   if (s.mode !== 'video' || busy.value) { raf = 0; return }
@@ -156,7 +174,14 @@ async function generate() {
   await nextTick()
   const opts = { ...s, formats: [...s.formats] }
   try {
-    const out = s.mode === 'image'
+    const cfg = s.mode === 'image'
+      ? { ...opts, target: imgTarget.value }
+      : { ...opts, vf: vf.value, bps: bps.value, target: vTarget.value }
+    const list = seqs.value
+    if (s.batch && !list.length) throw new Error('自定义序号列表为空')
+    const out = s.batch
+      ? await generateBatch(cfg, ui, list)
+      : s.mode === 'image'
       ? await generateImages({ ...opts, target: imgTarget.value }, ui)
       : await generateVideo({ ...opts, vf: vf.value, bps: bps.value, target: vTarget.value }, ui)
     if (out) saveBlob(out.blob, out.name)
@@ -226,6 +251,23 @@ const EXT_COLOR = { PNG: 'var(--green)', JPG: 'var(--orange)', WEBP: 'var(--blue
         <div class="meta">
           <div v-for="m in meta" :key="m.k"><span>{{ m.k }}</span><b class="en">{{ m.v }}</b></div>
           <div v-if="overLimit" class="warn"><span>注意</span><b>{{ s.mode === 'image' ? '超出画布上限，仅 SVG 可生成' : '超出画布上限，无法生成' }}</b></div>
+        </div>
+      </div>
+
+      <div class="box batch" :class="{ on: s.batch }">
+        <div class="box-h" style="background: var(--orange)">
+          <span class="title"><span class="en">BATCH</span>批量序号</span>
+          <span class="bh-hint">{{ s.batch ? `共 ${seqs.length} 份 → 打包 ZIP` : '每份画面印上 1、2、3… 或 A、B、C…' }}</span>
+          <PxToggle v-model="s.batch" class="bt" />
+        </div>
+        <div v-if="s.batch" class="batch-b">
+          <PxChips :model-value="s.seqKind" :options="seqKindOpts" :cols="3" class="kind" @update:model-value="setSeqKind" />
+          <template v-if="s.seqKind !== 'list'">
+            <label class="tagged"><span>起始</span><input v-model="s.seqStart" class="field" :type="s.seqKind === 'num' ? 'number' : 'text'" :placeholder="s.seqKind === 'num' ? '1' : 'A'" maxlength="4"></label>
+            <label class="tagged"><span>数量</span><input v-model.number="s.seqCount" class="field" type="number" min="1" :max="SEQ_MAX"></label>
+          </template>
+          <label v-else class="tagged wide"><span>列表</span><input v-model="s.seqList" class="field" type="text" placeholder="逗号或空格分隔，如 A1, A2, 封面"></label>
+          <p class="seq-p">{{ seqPreview || '—' }}<template v-if="batchTime"> · 录制约 {{ batchTime }} 秒</template></p>
         </div>
       </div>
 
@@ -315,6 +357,7 @@ const EXT_COLOR = { PNG: 'var(--green)', JPG: 'var(--orange)', WEBP: 'var(--blue
         <button class="btn-big" type="button" :disabled="busy" @click="generate">
           <PxIcon :name="busy ? 'download' : 'play'" :size="16" />
           <span v-if="busy" class="zh">生成中…</span>
+          <span v-else-if="s.batch" class="zh">批量生成 {{ seqs.length }} 份 ZIP</span>
           <span v-else-if="s.mode === 'image'" class="zh">{{ s.formats.length > 1 ? `生成 ${s.formats.length} 种格式 ZIP` : '生成并下载' }}</span>
           <span v-else class="zh">开始生成视频</span>
         </button>
@@ -397,6 +440,17 @@ const EXT_COLOR = { PNG: 'var(--green)', JPG: 'var(--orange)', WEBP: 'var(--blue
 .num { flex: 0 0 52px; padding: 0 4px }
 .unit { flex: 0 0 66px }
 .unit-t { font-size: 8px }
+.batch { flex: none }
+.batch .box-h { gap: 10px }
+.bh-hint { flex: 1; font-size: 12px; text-align: right; overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
+.bt { margin: 0 }
+.batch-b { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 14px; background: #fff3e6 }
+.kind { flex: 0 0 168px }
+.tagged { position: relative; flex: 0 0 110px }
+.tagged.wide { flex: 1 1 220px }
+.tagged span { position: absolute; right: 8px; top: 50%; transform: translateY(-50%); font-size: 12px; color: var(--muted); pointer-events: none }
+.tagged input { padding-right: 40px }
+.seq-p { flex: 1 1 120px; margin: 0; font-size: 12px; color: var(--muted); overflow: hidden; white-space: nowrap; text-overflow: ellipsis }
 .go { padding: 14px 20px 20px 14px; border-top: var(--bd); background: var(--paper); flex: none }
 
 /* 窄屏：单列自然滚动，生成按钮吸底 */

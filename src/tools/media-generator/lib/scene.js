@@ -184,19 +184,26 @@ export function scene(p, W, H, o, fmtLabel, t = null, fps = 30) {
     tc = timecode(t, fps) + '  #' + f
   }
 
+  // 中央信息框：批量序号（最大）+ 尺寸 / 比例 / 时间码
+  const lines = []
+  if (o.seq != null && o.seq !== '') lines.push([String(o.seq), o.label ? 1.6 : 2.4, 800, false])
   if (o.label) {
-    const lines = [[`${W} × ${H}`, 1, 700, false], [`${ratioText(W, H)} · ${fmtLabel}`, 0.36, 500, false]]
+    lines.push([`${W} × ${H}`, 1, 700, false], [`${ratioText(W, H)} · ${fmtLabel}`, 0.36, 500, false])
     if (tc) lines.push([tc, 0.34, 600, true])
+  }
+  if (lines.length) {
     let fs = m * 0.12
     let wmax = Math.max(...lines.map(l => measure(l[0], fs * l[1], l[2], l[3])))
     if (wmax > W * 0.8) { const k = W * 0.8 / wmax; fs *= k; wmax *= k }
-    if (fs * 0.34 * p.s >= 4) {
+    const tall = fs * (lines.reduce((a, l) => a + l[1], 0) * 1.28 + 0.6)
+    if (tall > H * 0.9) { const k = H * 0.9 / tall; fs *= k; wmax *= k }
+    if (fs * Math.min(...lines.map(l => l[1])) * p.s >= 4) {
       const pad = fs * 0.42, hs = lines.map(l => fs * l[1] * 1.28), th = hs.reduce((a, b) => a + b, 0)
       const bw2 = wmax + pad * 2, bh = th + pad * 1.4
       p.rrect((W - bw2) / 2, (H - bh) / 2, bw2, bh, fs * 0.28, 'rgba(15,18,30,0.62)')
       let y = (H - th) / 2
       lines.forEach((l, i) => {
-        p.text(l[0], W / 2, y + hs[i] / 2, fs * l[1], l[2], i ? 'rgba(255,255,255,0.86)' : '#ffffff', 'center', 'middle', l[3])
+        p.text(l[0], W / 2, y + hs[i] / 2, fs * l[1], l[2], i && l[1] < 1 ? 'rgba(255,255,255,0.86)' : '#ffffff', 'center', 'middle', l[3])
         y += hs[i]
       })
     }

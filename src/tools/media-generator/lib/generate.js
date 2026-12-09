@@ -40,12 +40,25 @@ async function encodeImage(s, f, W, H) {
   }
 }
 
+const seqPart = s => (s.seqFile ? '_' + s.seqFile : '')
+
 /**
- * s: { w, h, pattern, c1, c2, label, guides, formats: string[], quality, target }
+ * s: { w, h, pattern, c1, c2, label, guides, formats: string[], quality, target, seq?, seqFile? }
  * ui: { status(text, frac), add(result) }   result = { name, blob, sub, tone }
  * 返回要下载的 { blob, name }
  */
 export async function generateImages(s, ui) {
+  const files = await imageFiles(s, ui)
+  if (files.length === 1) return files[0]
+  if (files.length > 1) {
+    const name = `test_${s.w}x${s.h}_${s.pattern}${seqPart(s)}_${files.length}formats.zip`, blob = makeZip(files)
+    ui.add({ name, blob, sub: `${files.length} 个文件打包 · ${fmtBytes(blob.size)}` })
+    return { name, blob }
+  }
+  return null
+}
+
+async function imageFiles(s, ui) {
   const W = s.w, H = s.h, target = s.target
   const fmts = IMG.filter(f => s.formats.includes(f.id))
   const files = []
@@ -53,7 +66,7 @@ export async function generateImages(s, ui) {
     const f = fmts[i]
     ui.status(`正在生成 ${f.label}（${i + 1}/${fmts.length}）`, i / fmts.length)
     await tick()
-    const name = `test_${W}x${H}_${s.pattern}${target ? '_' + fmtBytes(target).replace(/\s|\./g, '') : ''}.${f.ext}`
+    const name = `test_${W}x${H}_${s.pattern}${seqPart(s)}${target ? '_' + fmtBytes(target).replace(/\s|\./g, '') : ''}.${f.ext}`
     try {
       let { bytes, c } = await encodeImage(s, f, W, H)
       let note = '', tone = ''
@@ -83,13 +96,38 @@ export async function generateImages(s, ui) {
       ui.add({ name: name.replace(/\.\w+$/, '') + '（失败）.' + f.ext, blob: null, sub: String(e.message || e), tone: 'warn' })
     }
   }
-  if (files.length === 1) return files[0]
-  if (files.length > 1) {
-    const name = `test_${W}x${H}_${s.pattern}_${files.length}formats.zip`, blob = makeZip(files)
-    ui.add({ name, blob, sub: `${files.length} 个文件打包 · ${fmtBytes(blob.size)}` })
-    return { name, blob }
+  return files
+}
+
+/**
+ * 批量：每个序号生成一份（图片可多格式），全部打包成一个 ZIP。
+ * seqs: buildSeq() 的结果 [{ text, file }]
+ */
+export async function generateBatch(s, ui, seqs) {
+  const n = seqs.length, files = []
+  let total = 0, failed = 0
+  for (let i = 0; i < n; i++) {
+    const q = seqs[i]
+    const sub = {
+      status: (t, f) => ui.status(`[${i + 1}/${n}] 序号 ${q.text} · ${t}`, (i + Math.min(1, f)) / n),
+      add: r => { if (!r.blob) { failed++; ui.add(r) } }, // 批量时只记录失败项，成功的统一进 ZIP
+    }
+    const one = { ...s, seq: q.text, seqFile: q.file }
+    const got = s.mode === 'image' ? await imageFiles(one, sub) : [await generateVideo(one, sub)]
+    if (s.mode !== 'image' && i < n - 1) await new Promise(r => setTimeout(r, 300)) // 让录制器 / 音频上下文完全释放
+    for (const f of got) {
+      const bytes = f.bytes || new Uint8Array(await f.blob.arrayBuffer())
+      total += bytes.length
+      if (total > 0xFFFFFFF0) throw new Error('打包内容超过 4GB，请减少数量或降低尺寸 / 码率')
+      files.push({ name: f.name, bytes })
+    }
+    await tick()
   }
-  return null
+  if (!files.length) return null
+  const tag = s.mode === 'image' ? `${s.w}x${s.h}_${s.pattern}` : `${s.w}x${s.h}_${s.fps}fps_${s.dur}s`
+  const name = `test_${tag}_batch_${seqs[0].file}-${seqs[n - 1].file}.zip`, blob = makeZip(files)
+  ui.add({ name, blob, sub: `批量 ${n} 个序号 · ${files.length} 个文件${failed ? ` · ${failed} 个失败` : ''} · ${fmtBytes(blob.size)}`, tone: failed ? 'warn' : 'good' })
+  return { name, blob }
 }
 
 /**
@@ -100,7 +138,7 @@ export async function generateVideo(s, ui) {
   const W = s.w, H = s.h, vf = s.vf
   if (!vf) throw new Error('当前浏览器没有可用的视频格式')
   if (overCanvasLimit(W, H)) throw new Error('尺寸超出浏览器画布上限')
-  const base = `test_${W}x${H}_${s.fps}fps_${s.dur}s_${s.pattern}`
+  const base = `test_${W}x${H}_${s.fps}fps_${s.dur}s_${s.pattern}${seqPart(s)}`
 
   if (vf.id === 'gif' || vf.id === 'pngseq') {
     const c = document.createElement('canvas'); c.width = W; c.height = H
@@ -167,8 +205,9 @@ export async function generateVideo(s, ui) {
   rec.stop()
   await stopped
   stream.getTracks().forEach(t => t.stop())
-  if (actx) actx.close()
+  if (actx) await actx.close()
   c.remove()
+  if (!chunks.length) throw new Error(`${vf.label} 编码器没有输出数据，请换一种格式试试`)
 
   let bytes = new Uint8Array(await new Blob(chunks).arrayBuffer()), note = '', tone = ''
   if (s.target) {
