@@ -30,35 +30,8 @@ function isImage(b) {
   return /^89504e47|^ffd8ff|^47494638|^52494646.{8}57454250|^424d|^0000000c6a5020/.test(h)
 }
 
-/**
- * JSON 美化 + 高亮。用自己的词法分析逐个 token 重排，数字按原文输出，
- * 所以 12345678901234567890 这种大整数不会被 JSON.parse 截断。
- * 返回 { html, text, error }
- */
-export function prettyJson(src) {
-  try { JSON.parse(src) } catch (e) { return { error: e.message } }
-  const re = /"(?:[^"\\]|\\.)*"|-?\d+(?:\.\d+)?(?:[eE][+-]?\d+)?|true|false|null|[{}[\],:]/g
-  const toks = src.match(re) || []
-  let html = '', text = '', ind = 0
-  const nl = () => { const s = '\n' + '  '.repeat(ind); html += s; text += s }
-  const out = (t, cls) => { text += t; html += cls ? `<span class="${cls}">${esc(t)}</span>` : esc(t) }
-  for (let i = 0; i < toks.length; i++) {
-    const t = toks[i], next = toks[i + 1]
-    if (t === '{' || t === '[') {
-      out(t, 'p')
-      const close = t === '{' ? '}' : ']'
-      if (next === close) { out(close, 'p'); i++; continue }
-      ind++; nl()
-    } else if (t === '}' || t === ']') { ind--; nl(); out(t, 'p') }
-    else if (t === ',') { out(',', 'p'); nl() }
-    else if (t === ':') out(': ', 'p')
-    else if (t[0] === '"') out(t, next === ':' ? 'k' : 's')
-    else if (t === 'true' || t === 'false') out(t, 'b')
-    else if (t === 'null') out(t, 'n')
-    else out(t, 'd')
-  }
-  return { html, text }
-}
+// JSON 美化在 shared/json.js（无损解析，JSON 解析器工具共用）
+export { prettyJson } from '@/shared/json.js'
 
 /** XML 缩进 + 高亮 */
 export function prettyXml(src) {

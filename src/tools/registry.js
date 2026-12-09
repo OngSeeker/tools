@@ -21,4 +21,14 @@ export const tools = [
     network: true, // 会向用户填写的地址发请求
     component: () => import('./curl-runner/CurlRunner.vue'),
   },
+  {
+    id: 'json-viewer',
+    name: 'JSON 解析器',
+    en: 'JSON VIEWER',
+    desc: '格式化 / 压缩 / 去转义，树形折叠浏览，关键字搜索，复制节点路径，大整数不丢精度',
+    tags: ['JSON', '树形', '搜索', '路径'],
+    icon: 'braces',
+    color: 'var(--green)',
+    component: () => import('./json-viewer/JsonViewer.vue'),
+  },
 ]

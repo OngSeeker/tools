@@ -7,7 +7,8 @@
 | 工具 | 说明 |
 | --- | --- |
 | 测试素材生成器 | 生成任意格式（PNG / JPEG / WebP / AVIF / GIF / BMP / TIFF / ICO / SVG）、任意像素、宽高比、**精确文件大小**的测试图片；录制 MP4 / WebM / MKV 测试视频（带时间码、帧号、音画同步提示音），或导出 GIF 动图 / PNG 序列；支持按数字 / 字母 / 自定义序号批量生成 |
-| cURL 调试台 | 粘贴 curl 命令（bash 或 Chrome「复制为 cURL」）直接在浏览器发请求；JSON / XML / HTML 自动格式化高亮、图片预览、二进制十六进制查看、响应头、等价 fetch 代码。受浏览器 CORS 限制，可配置代理前缀 |
+| cURL 调试台 | 粘贴 curl 命令（bash 或 Chrome「复制为 cURL」）直接在浏览器发请求；JSON / XML / HTML 自动格式化高亮、图片预览、二进制十六进制查看、响应头、等价 fetch 代码；响应支持关键字搜索，JSON 可一键转到 JSON 解析器。受浏览器 CORS 限制，可配置代理前缀 |
+| JSON 解析器 | 格式化 / 压缩 / 去转义，语法错误定位到行列；树形折叠浏览（虚拟滚动，十几万节点不卡）、关键字搜索、复制节点路径和值，大整数不丢精度 |
 
 ## 本地开发
 
@@ -61,14 +62,15 @@ src/
   App.vue                 顶栏 + 路由出口
   router.js               由 registry 自动生成路由
   views/Home.vue          工具列表首页
-  components/             通用像素风组件
-  shared/                 通用工具函数
+  components/             通用像素风组件（JsonTree 树形视图、PxSearchBox / PxTextSearch 搜索等）
+  shared/                 通用工具函数（json.js 无损 JSON 解析、handoff.js 工具间传数据）
   styles/theme.css        新粗野主义 × 像素风主题
   tools/
     registry.js           工具注册表
     media-generator/      测试素材生成器
       MediaGenerator.vue
       lib/                画面绘制、编码器、格式检测、生成流程、批量序号
+    json-viewer/          JSON 解析器
     curl-runner/          cURL 调试台
       CurlRunner.vue
       lib/                curl 命令解析、响应格式化

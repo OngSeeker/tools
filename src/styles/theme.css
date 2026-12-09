@@ -190,6 +190,12 @@ input[type=range] { width: 100%; accent-color: var(--ink) }
   background: var(--white);
 }
 
+/* ---------- 搜索高亮（PxTextSearch / JSON 树共用） ---------- */
+::highlight(px-hit) { background-color: var(--yellow); color: var(--ink) }
+::highlight(px-hit-cur) { background-color: var(--orange); color: var(--ink) }
+mark.hit { background: var(--yellow); color: var(--ink); padding: 0 }
+mark.hit.cur { background: var(--orange); outline: 2px solid var(--ink) }
+
 @media (prefers-reduced-motion: reduce) {
   * { transition: none !important; animation: none !important }
 }

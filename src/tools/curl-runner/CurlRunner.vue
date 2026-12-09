@@ -1,8 +1,13 @@
 <script setup>
-import { reactive, ref, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { reactive, ref, shallowRef, computed, watch, onMounted, onBeforeUnmount } from 'vue'
+import { useRouter } from 'vue-router'
 import PxChips from '@/components/PxChips.vue'
 import PxToggle from '@/components/PxToggle.vue'
 import PxIcon from '@/components/PxIcon.vue'
+import JsonTree from '@/components/JsonTree.vue'
+import PxTextSearch from '@/components/PxTextSearch.vue'
+import { parseJson } from '@/shared/json.js'
+import { handoff } from '@/shared/handoff.js'
 import { fmtBytes, saveBlob } from '@/shared/bytes.js'
 import { parseCurl, isForbidden, toCurl, toFetch } from './lib/parse.js'
 import { detectKind, prettyJson, prettyXml, highlightMarkup, hexDump, decodeText, esc } from './lib/format.js'
@@ -125,12 +130,30 @@ watch([cmd, () => opt.proxy, history], () => {
 const histOpts = computed(() => history.value.map((x, i) => ({ i, label: `${x.s ?? '—'} ${x.m} ${x.u.replace(/^https?:\/\//, '').slice(0, 60)}` })))
 function loadHistory(e) { const x = history.value[+e.target.value]; if (x) cmd.value = x.cmd; e.target.value = '' }
 
-function onKey(e) { if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send() } }
+function onKey(e) {
+  if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); send() }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'f' && res.value) {
+    e.preventDefault()
+    if (showTree.value) jtree.value?.focusSearch(); else tsearch.value?.focus()
+  }
+}
 onMounted(() => window.addEventListener('keydown', onKey))
 onBeforeUnmount(() => { window.removeEventListener('keydown', onKey); ctl?.abort('cancel'); if (imgUrl) URL.revokeObjectURL(imgUrl) })
 
 /* ---------------- 响应展示 ---------------- */
 const resTab = ref('pretty')
+const router = useRouter()
+const jtree = ref(null), tsearch = ref(null), outEl = ref(null)
+// JSON 响应用共用的树形视图（带搜索），其他内容用文本搜索
+const jsonParsed = shallowRef(null)
+watch(res, r => {
+  jsonParsed.value = null
+  if (r?.kind !== 'json' || r.size > 30 * 1024 * 1024) return
+  try { jsonParsed.value = parseJson(decodeText(r.bytes, r.ct)) } catch { /* 不是合法 JSON，按文本显示 */ }
+})
+const showTree = computed(() => resTab.value === 'pretty' && !!jsonParsed.value)
+const canSearch = computed(() => res.value && !showTree.value && resTab.value !== 'preview' && !(resTab.value === 'pretty' && res.value.kind === 'image'))
+function openJsonTool() { handoff(router, 'json-viewer', decodeText(res.value.bytes, res.value.ct)) }
 const wrap = ref(true)
 const MAX_HL = 2 * 1024 * 1024
 const text = computed(() => res.value && res.value.kind !== 'binary' && res.value.kind !== 'image' ? decodeText(res.value.bytes, res.value.ct) : '')
@@ -282,13 +305,16 @@ function download() {
 
       <div v-if="res" class="bar">
         <PxChips v-model="resTab" :options="resTabs" />
+        <PxTextSearch v-if="canSearch" ref="tsearch" :target="() => outEl" :watch-key="resTab + (res && res.ms)" />
         <span class="sp" />
-        <PxToggle v-if="['pretty', 'raw'].includes(resTab)" v-model="wrap" class="wr">换行</PxToggle>
+        <button v-if="res.kind === 'json'" type="button" class="btn mini jt-go" title="在 JSON 解析器中打开" @click="openJsonTool"><PxIcon name="braces" :size="12" />JSON 解析器<PxIcon name="link" :size="9" /></button>
+        <PxToggle v-if="['pretty', 'raw'].includes(resTab) && !showTree" v-model="wrap" class="wr">换行</PxToggle>
         <button type="button" class="btn mini" @click="copy(resTab)"><PxIcon name="copy" :size="12" />{{ copied === resTab ? '已复制' : '复制' }}</button>
         <button type="button" class="btn mini" @click="download"><PxIcon name="download" :size="12" />下载</button>
       </div>
 
-      <div class="out" :class="{ nowrap: !wrap }">
+      <JsonTree v-if="res && showTree" ref="jtree" :root="jsonParsed.root" :count="jsonParsed.count" />
+      <div v-else ref="outEl" class="out" :class="{ nowrap: !wrap }">
         <template v-if="res">
           <template v-if="resTab === 'pretty'">
             <div v-if="res.kind === 'image'" class="img"><img :src="imageUrl" alt=""><span class="en">{{ fmtBytes(res.size) }}</span></div>
@@ -381,6 +407,7 @@ function download() {
 .bar .chip { height: 24px }
 .sp { flex: 1 }
 .wr { margin: 0 }
+.jt-go { background: var(--green) }
 
 .out { flex: 1; min-height: 0; overflow: auto; background: #fffdf5; position: relative; scrollbar-width: thin }
 pre { margin: 0; padding: 12px 16px; font: 12.5px/1.6 ui-monospace, "SF Mono", Menlo, Consolas, monospace; white-space: pre-wrap; word-break: break-all; tab-size: 2 }
