@@ -8,5 +8,11 @@ export default defineConfig({
   plugins: [vue()],
   // 字体按 unicode-range 切片后很多文件很小，不内联才能做到“用到哪块才下载哪块”
   build: { assetsInlineLimit: 0 },
+  // jSquash 的编码器是 WASM，靠 new URL(..., import.meta.url) 找 .wasm 文件，不能被预构建
+  optimizeDeps: {
+    exclude: ['@jsquash/avif', '@jsquash/jpeg', '@jsquash/webp', '@jsquash/oxipng'],
+    include: ['upng-js', 'utif2', 'gifenc'], // CommonJS 包，Worker 里用到，提前转成 ESM
+  },
+  worker: { format: 'es' },
   resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
 })

@@ -9,6 +9,8 @@
 | 测试素材生成器 | 生成任意格式（PNG / JPEG / WebP / AVIF / GIF / BMP / TIFF / ICO / SVG）、任意像素、宽高比、**精确文件大小**的测试图片；录制 MP4 / WebM / MKV 测试视频（带时间码、帧号、音画同步提示音），或导出 GIF 动图 / PNG 序列；支持按数字 / 字母 / 自定义序号批量生成 |
 | cURL 调试台 | 粘贴 curl 命令（bash 或 Chrome「复制为 cURL」）直接在浏览器发请求；JSON / XML / HTML 自动格式化高亮、图片预览、二进制十六进制查看、响应头、等价 fetch 代码；响应支持关键字搜索，JSON 可一键转到 JSON 解析器。受浏览器 CORS 限制，可配置代理前缀 |
 | JSON 解析器 | 格式化 / 压缩 / 去转义，语法错误定位到行列；树形折叠浏览（虚拟滚动，十几万节点不卡）、关键字搜索、复制节点路径和值，大整数不丢精度 |
+| 图片格式转换 | JPG / PNG / WebP / AVIF / GIF / BMP / ICO（多尺寸）/ TIFF / SVG 互转，输入还支持 HEIC（Safari）；透明背景填充、按比例或尺寸缩放；Base64 / Data URL 导入和复制；批量转换打包 ZIP |
+| 图片压缩 | 批量压缩：JPG 用 mozjpeg，WebP / AVIF 用 libwebp / libavif，PNG 可选减色（类似 TinyPNG）或 oxipng 无损；可限制文件大小（自动找质量）和最长边；拖动分割线对比前后效果 |
 
 ## 本地开发
 
@@ -64,6 +66,7 @@ src/
   views/Home.vue          工具列表首页
   components/             通用像素风组件（JsonTree 树形视图、PxSearchBox / PxTextSearch 搜索等）
   shared/                 通用工具函数（json.js 无损 JSON 解析、handoff.js 工具间传数据）
+    image/                图片编解码：Worker 池、格式识别、批处理（转换 / 压缩共用）
   styles/theme.css        新粗野主义 × 像素风主题
   tools/
     registry.js           工具注册表
@@ -74,7 +77,13 @@ src/
     curl-runner/          cURL 调试台
       CurlRunner.vue
       lib/                curl 命令解析、响应格式化
+    image-convert/        图片格式转换
+    image-compress/       图片压缩
 ```
+
+## 第三方编码库
+
+图片转换 / 压缩用到：[jSquash](https://github.com/jamsinclair/jSquash)（mozjpeg、libwebp、libavif、oxipng 的 WASM 版，Apache-2.0）、[UPNG.js](https://github.com/photopea/UPNG.js)（MIT）、[UTIF.js](https://github.com/photopea/UTIF.js)（MIT）、[gifenc](https://github.com/mattdesl/gifenc)（MIT）。WASM 只在用到对应格式时才下载。
 
 ## 字体
 

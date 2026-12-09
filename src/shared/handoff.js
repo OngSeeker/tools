@@ -6,7 +6,8 @@ const KEY = id => 'pixelkit.handoff.' + id
 
 export function handoff(router, toolId, data) {
   mem.set(toolId, data)
-  try { sessionStorage.setItem(KEY(toolId), data) } catch { /* 太大存不下就只放内存 */ }
+  // 只有文本才写 sessionStorage（图片文件等对象只放内存）
+  if (typeof data === 'string') try { sessionStorage.setItem(KEY(toolId), data) } catch { /* 太大存不下就只放内存 */ }
   router.push({ path: '/' + toolId, query: { from: 'handoff' } })
 }
 
