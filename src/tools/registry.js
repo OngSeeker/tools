@@ -61,4 +61,14 @@ export const tools = [
     color: 'var(--yellow)',
     component: () => import('./qr-code/QrCode.vue'),
   },
+  {
+    id: 'barcode',
+    name: '条码生成',
+    en: 'BARCODE',
+    desc: 'Code 128 / EAN-13 / UPC / ITF-14 / GS1-128 等一维条码，可批量序号生成，调条宽、条高、文字、旋转，打包下载',
+    tags: ['Code128', 'EAN-13', 'UPC', 'ITF-14', '批量'],
+    icon: 'barcode',
+    color: 'var(--orange)',
+    component: () => import('./barcode/BarcodeGen.vue'),
+  },
 ]

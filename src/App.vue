@@ -1,5 +1,4 @@
 <script setup>
-import { tools } from './tools/registry.js'
 import PxIcon from './components/PxIcon.vue'
 </script>
 
@@ -10,11 +9,10 @@ import PxIcon from './components/PxIcon.vue'
       <span class="en name">PIXEL·KIT</span>
       <span class="zh">像素工具箱</span>
     </router-link>
-    <nav class="nav">
-      <router-link to="/" class="btn" exact-active-class="on"><PxIcon name="home" :size="14" />首页</router-link>
-      <router-link v-for="t in tools" :key="t.id" :to="'/' + t.id" class="btn" active-class="on">
-        <PxIcon :name="t.icon" :size="14" />{{ t.name }}
-      </router-link>
+    <!-- 工具页只显示「返回全部工具」和当前工具名，不再列出所有工具 -->
+    <nav v-if="$route.path !== '/'" class="nav">
+      <router-link to="/" class="btn"><PxIcon name="home" :size="14" />全部工具</router-link>
+      <span class="cur">{{ $route.meta.title }}</span>
     </nav>
     <div v-if="$route.meta.network" class="local net"><i />请求直接从浏览器发往目标地址</div>
     <div v-else class="local"><i />100% 本地计算 · 不上传任何数据</div>
@@ -42,8 +40,9 @@ import PxIcon from './components/PxIcon.vue'
 .logo i:nth-child(4) { background: var(--green) }
 .name { font-size: 14px }
 .zh { font-size: 12px; padding: 2px 6px; background: var(--ink); color: var(--yellow) }
-.nav { display: flex; gap: 10px; overflow-x: auto; padding: 4px 6px 7px 2px }
-.nav .on { background: var(--ink); color: var(--yellow); transform: translate(3px, 3px); box-shadow: 0 0 0 var(--ink) }
+.nav { display: flex; align-items: center; gap: 12px; padding: 4px 6px 7px 2px; min-width: 0 }
+.cur { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.cur::before { content: "▶"; margin-right: 8px; font-size: 10px }
 .local { margin-left: auto; display: flex; align-items: center; gap: 8px; white-space: nowrap }
 .local i { width: 10px; height: 10px; background: var(--green); border: var(--bd2); animation: blink 1.2s steps(2) infinite }
 .local.net i { background: var(--blue) }
