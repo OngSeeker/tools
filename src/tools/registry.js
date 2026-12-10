@@ -71,4 +71,14 @@ export const tools = [
     color: 'var(--orange)',
     component: () => import('./barcode/BarcodeGen.vue'),
   },
+  {
+    id: 'ocr',
+    name: '图片文字识别',
+    en: 'OCR',
+    desc: '截图 / 照片里的文字一键提取，PaddleOCR 模型在浏览器本地运行，支持中英文、竖排、表格，可点框复制单行',
+    tags: ['OCR', 'PaddleOCR', '中文', '截图', '本地'],
+    icon: 'ocr',
+    color: 'var(--purple)',
+    component: () => import('./ocr/OcrTool.vue'),
+  },
 ]

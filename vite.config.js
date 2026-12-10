@@ -10,9 +10,13 @@ export default defineConfig({
   build: { assetsInlineLimit: 0 },
   // jSquash 的编码器是 WASM，靠 new URL(..., import.meta.url) 找 .wasm 文件，不能被预构建
   optimizeDeps: {
-    exclude: ['@jsquash/avif', '@jsquash/jpeg', '@jsquash/webp', '@jsquash/oxipng'],
+    exclude: ['@jsquash/avif', '@jsquash/jpeg', '@jsquash/webp', '@jsquash/oxipng', 'onnxruntime-web'],
     include: ['upng-js', 'utif2', 'gifenc'], // CommonJS 包，Worker 里用到，提前转成 ESM
   },
   worker: { format: 'es' },
-  resolve: { alias: { '@': fileURLToPath(new URL('./src', import.meta.url)) } },
+  resolve: {
+    alias: {
+      '@': fileURLToPath(new URL('./src', import.meta.url)),
+    },
+  },
 })

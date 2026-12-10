@@ -4,7 +4,10 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "models": "node scripts/fetch-ocr-models.mjs",
+    "predev": "npm run models",
     "dev": "vite",
+    "prebuild": "npm run models",
     "build": "vite build",
     "preview": "vite preview"
   },
@@ -17,6 +20,7 @@
     "@vp-tw/cjk-web-fonts-fusion-pixel-font": "^0.0.1",
     "bwip-js": "^4.11.4",
     "gifenc": "^1.0.3",
+    "onnxruntime-web": "^1.31.1",
     "qrcode": "^1.5.4",
     "upng-js": "^2.1.0",
     "utif2": "^4.1.0",

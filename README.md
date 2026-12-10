@@ -13,6 +13,7 @@
 | 图片压缩 | 批量压缩：JPG 用 mozjpeg，WebP / AVIF 用 libwebp / libavif，PNG 可选减色（类似 TinyPNG）或 oxipng 无损；可限制文件大小（自动找质量）和最长边；拖动分割线对比前后效果 |
 | 二维码生成 | 输入文本 / 网址生成二维码；码制（QR / Data Matrix / PDF417 / Aztec / Code 128 / EAN-13）、容错率、码版本、掩码、边距、尺寸可调；前景 / 背景色、透明背景、码点和码眼样式、中间 Logo、底部文字；下载 PNG / SVG、复制图片；生成记录保存在本地，可放大查看、单个或打包下载 |
 | 条码生成 | Code 128 / Code 39 / Code 93 / EAN-13 / EAN-8 / UPC-A / UPC-E / ISBN / ITF-14 / 交叉 25 / GS1-128 / Codabar / MSI / Pharmacode；每行一个批量生成，或按「前缀 + 序号」自动生成；条宽、条高、文字、校验位、留白、旋转、颜色、中文说明文字可调；下载 PNG / SVG，全部打包 ZIP |
+| 图片文字识别 | PaddleOCR PP-OCRv6 在浏览器里本地识别，图片不上传；可选 small（31MB，准确，支持简繁中英日等 50 种语言）/ tiny（6MB，快）两个模型；拖入 / 选择 / Ctrl+V 粘贴，支持批量；原图上标出文字框，点框复制单行；全文可编辑，可选保留换行或合并段落；三档识别精度；导出 TXT / 带坐标的 JSON；记录存在 IndexedDB |
 
 ## 本地开发
 
@@ -87,6 +88,10 @@ src/
     barcode/              条码生成
       BarcodeGen.vue
       lib/barcode.js      bwip-js 出条码，叠加说明文字和旋转
+    ocr/                  图片文字识别
+      OcrTool.vue
+      lib/ocr.worker.js   PaddleOCR 推理：DB 文字检测 + CTC 识别（onnxruntime-web）
+      lib/ocr.js          模型列表、Worker 调度、下载进度、按版面拼文本
 ```
 
 ## 第三方编码库
@@ -94,6 +99,10 @@ src/
 图片转换 / 压缩用到：[jSquash](https://github.com/jamsinclair/jSquash)（mozjpeg、libwebp、libavif、oxipng 的 WASM 版，Apache-2.0）、[UPNG.js](https://github.com/photopea/UPNG.js)（MIT）、[UTIF.js](https://github.com/photopea/UTIF.js)（MIT）、[gifenc](https://github.com/mattdesl/gifenc)（MIT）。WASM 只在用到对应格式时才下载。
 
 二维码生成用到：[node-qrcode](https://github.com/soldair/node-qrcode)（MIT）、[bwip-js](https://github.com/metafloor/bwip-js)（MIT，选了 QR 以外的码制才加载；条码生成也用它）。
+
+图片文字识别用到：[ONNX Runtime Web](https://github.com/microsoft/onnxruntime)（MIT）、[PaddleOCR](https://github.com/PaddlePaddle/PaddleOCR) PP-OCRv6 检测 / 识别模型（Apache-2.0，官方 ONNX 版，[Hugging Face](https://huggingface.co/collections/PaddlePaddle/pp-ocrv6)）。
+
+模型文件比较大，不进 git：`npm run dev` / `npm run build` 前会自动执行 `npm run models`，把模型下载到 `public/ocr-models/`（已下载的跳过）。huggingface.co 连不上时自动改用 hf-mirror.com，也可以设置 `HF_ENDPOINT` 指定镜像。打开工具时浏览器才下载所选模型。
 
 ## 字体
 
