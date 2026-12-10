@@ -81,4 +81,14 @@ export const tools = [
     color: 'var(--purple)',
     component: () => import('./ocr/OcrTool.vue'),
   },
+  {
+    id: 'char-check',
+    name: '字符检测',
+    en: 'CHAR CHECK',
+    desc: '揪出零宽字符、隐藏字符、中英混排、全半角、标点混用、形近字母、乱码，在原文标出并一键修复；字数统计支持中文算 1 或 2 个字符',
+    tags: ['零宽字符', '中英混排', '字数统计', 'Unicode'],
+    icon: 'textscan',
+    color: 'var(--blue)',
+    component: () => import('./char-check/CharCheck.vue'),
+  },
 ]
