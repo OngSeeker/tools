@@ -8,6 +8,11 @@ export const router = createRouter({
   routes: [
     { path: '/', component: Home, meta: { title: '像素工具箱' } },
     ...tools.map(t => ({ path: '/' + t.id, component: t.component, meta: { title: t.name, fullscreen: true, network: !!t.network } })),
+    // 合集类工具的子页面，如 /models/ocr；面包屑显示上一级
+    ...tools.flatMap(t => (t.pages || []).map(p => ({
+      path: `/${t.id}/${p.id}`, component: p.component, meta: { title: p.name, parent: { title: t.name, path: '/' + t.id }, fullscreen: true },
+    }))),
+    { path: '/ocr', redirect: '/models/ocr' }, // 旧链接
     { path: '/:pathMatch(.*)*', redirect: '/' },
   ],
 })

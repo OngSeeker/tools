@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 import wasmUrl from 'onnxruntime-web/ort-wasm-simd-threaded.wasm?url'
 import mjsUrl from 'onnxruntime-web/ort-wasm-simd-threaded.mjs?url'
 
-// 模型文件由 scripts/fetch-ocr-models.mjs 下载到 public/ocr-models/
+// 模型文件由 scripts/fetch-models.mjs 下载到 public/ocr-models/
 // post 是各模型推荐的检测后处理参数（取自官方 inference.yml）
 export const MODELS = [
   {

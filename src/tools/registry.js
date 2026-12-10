@@ -1,3 +1,5 @@
+import { MODEL_PAGES } from './models/catalog.js'
+
 // 工具注册表：新增一个小工具 = 在 src/tools/ 下建文件夹 + 在这里加一项
 export const tools = [
   {
@@ -72,14 +74,15 @@ export const tools = [
     component: () => import('./barcode/BarcodeGen.vue'),
   },
   {
-    id: 'ocr',
-    name: '图片文字识别',
-    en: 'OCR',
-    desc: '截图 / 照片里的文字一键提取，PaddleOCR 模型在浏览器本地运行，支持中英文、竖排、表格，可点框复制单行',
-    tags: ['OCR', 'PaddleOCR', '中文', '截图', '本地'],
-    icon: 'ocr',
+    id: 'models',
+    name: '小模型合集',
+    en: 'TINY MODELS',
+    desc: '能在浏览器里本地跑的小 AI 模型：图片文字识别、手写体生成、简笔画，模型下载后离线可用，数据不上传',
+    tags: ['OCR', '手写体', '简笔画', 'PaddleOCR', 'PenGPT'],
+    icon: 'chip',
     color: 'var(--purple)',
-    component: () => import('./ocr/OcrTool.vue'),
+    pages: MODEL_PAGES,
+    component: () => import('./models/ModelHub.vue'),
   },
   {
     id: 'char-check',

@@ -4,7 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
-    "models": "node scripts/fetch-ocr-models.mjs",
+    "models": "node scripts/fetch-models.mjs",
     "predev": "npm run models",
     "dev": "vite",
     "prebuild": "npm run models",
