@@ -3,6 +3,7 @@ import { ref, reactive, computed, watch, onMounted, onBeforeUnmount, nextTick } 
 import PxIcon from '@/components/PxIcon.vue'
 import PxChips from '@/components/PxChips.vue'
 import PxToggle from '@/components/PxToggle.vue'
+import PxSelect from '@/components/PxSelect.vue'
 import { fmtBytes, saveBlob } from '@/shared/bytes.js'
 import { state, prepare, write, pause, cancel, strokesOf, pathOf, boundsOf, animator, svgText, svgToPng } from './lib/pen.js'
 
@@ -20,10 +21,18 @@ watch(p, () => localStorage.setItem(LS, JSON.stringify(p)), { deep: true })
 const S = state.hand
 const pct = computed(() => (S.total ? Math.min(100, Math.round(S.got / S.total * 100)) : 0))
 const names = computed(() => S.names)
-const idx = computed({
-  get: () => Math.max(0, names.value.indexOf(p.writer)) + 1,
-  set: v => { const n = names.value[Math.min(names.value.length, Math.max(1, v | 0)) - 1]; if (n) p.writer = n },
+// 下拉选项：编号 + 原始名字，搜编号或名字都行；作者本人的 sam 排第一
+const hands = computed(() => {
+  const ns = names.value, pad = String(ns.length).length
+  const opts = ns.map((n, i) => ({ value: n, label: '#' + String(i + 1).padStart(pad, '0'), sub: n === 'sam' ? 'sam · 作者本人' : n, keys: String(i + 1) }))
+  const k = opts.findIndex(o => o.value === 'sam')
+  if (k > 0) opts.unshift(...opts.splice(k, 1))
+  return opts
 })
+function step(d) {
+  const ns = names.value, i = ns.indexOf(p.writer)
+  if (ns.length) p.writer = ns[(i + d + ns.length) % ns.length]
+}
 const nonAscii = computed(() => [...new Set(p.text.match(/[^\x20-\x7E\n\t]/gu) || [])].slice(0, 8).join(' '))
 
 // 每个笔迹有自己的默认墨色（按名字取哈希，和原版一致）
@@ -196,9 +205,10 @@ onBeforeUnmount(() => { ro?.disconnect(); clearTimeout(timer); anim.clear(); if 
 
         <div class="lbl">笔迹 <small>共 {{ names.length || 1192 }} 种</small></div>
         <div class="row">
-          <input v-model.number="idx" class="field num" type="number" min="1" :max="names.length" :disabled="!names.length">
-          <span class="nm en" :title="p.writer">{{ p.writer === 'sam' ? 'sam · 作者本人' : p.writer }}</span>
-          <button type="button" class="btn mini" :disabled="!names.length" @click="randomHand">随机换一个</button>
+          <PxSelect v-model="p.writer" :options="hands" :limit="2000" :disabled="!names.length" placeholder="输入编号或名字搜索，如 42、sam" />
+          <button type="button" class="btn mini icon" :disabled="!names.length" title="上一个" @click="step(-1)">◀</button>
+          <button type="button" class="btn mini icon" :disabled="!names.length" title="下一个" @click="step(1)">▶</button>
+          <button type="button" class="btn mini" :disabled="!names.length" @click="randomHand">随机</button>
         </div>
 
         <div class="lbl">工整 ↔ 潦草 <small>{{ (+p.loose).toFixed(2) }}</small></div>
@@ -276,7 +286,7 @@ onBeforeUnmount(() => { ro?.disconnect(); clearTimeout(timer); anim.clear(); if 
 .warn { margin: 4px 0 0; background: var(--orange); border: var(--bd2); padding: 4px 8px; font-size: 12px }
 .row { display: flex; align-items: center; gap: 8px }
 .num { width: 76px; flex: none }
-.nm { flex: 1; font-size: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap }
+.btn.mini.icon { width: 26px; padding: 0; font-size: 10px }
 .mut { color: var(--muted); white-space: nowrap }
 .hint { margin: 2px 0 0 }
 .inks { display: flex; flex-wrap: wrap; gap: 6px; align-items: center }
