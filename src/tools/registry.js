@@ -51,4 +51,14 @@ export const tools = [
     color: 'var(--pink)',
     component: () => import('./image-compress/ImageCompress.vue'),
   },
+  {
+    id: 'qr-code',
+    name: '二维码生成',
+    en: 'QR CODE',
+    desc: '文本 / 网址生成二维码，可调码制、容错率、版本、边距、颜色、Logo，生成记录可放大和批量下载',
+    tags: ['QR', 'Data Matrix', 'PDF417', '条形码', 'Logo'],
+    icon: 'qr',
+    color: 'var(--yellow)',
+    component: () => import('./qr-code/QrCode.vue'),
+  },
 ]

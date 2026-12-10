@@ -11,6 +11,7 @@
 | JSON 解析器 | 格式化 / 压缩 / 去转义，语法错误定位到行列；树形折叠浏览（虚拟滚动，十几万节点不卡）、关键字搜索、复制节点路径和值，大整数不丢精度 |
 | 图片格式转换 | JPG / PNG / WebP / AVIF / GIF / BMP / ICO（多尺寸）/ TIFF / SVG 互转，输入还支持 HEIC（Safari）；透明背景填充、按比例或尺寸缩放；Base64 / Data URL 导入和复制；批量转换打包 ZIP |
 | 图片压缩 | 批量压缩：JPG 用 mozjpeg，WebP / AVIF 用 libwebp / libavif，PNG 可选减色（类似 TinyPNG）或 oxipng 无损；可限制文件大小（自动找质量）和最长边；拖动分割线对比前后效果 |
+| 二维码生成 | 输入文本 / 网址生成二维码；码制（QR / Data Matrix / PDF417 / Aztec / Code 128 / EAN-13）、容错率、码版本、掩码、边距、尺寸可调；前景 / 背景色、透明背景、码点和码眼样式、中间 Logo、底部文字；下载 PNG / SVG、复制图片；生成记录保存在本地，可放大查看、单个或打包下载 |
 
 ## 本地开发
 
@@ -79,11 +80,16 @@ src/
       lib/                curl 命令解析、响应格式化
     image-convert/        图片格式转换
     image-compress/       图片压缩
+    qr-code/              二维码生成
+      QrCode.vue
+      lib/code.js         码生成（qrcode / bwip-js）与 Canvas、SVG 绘制
 ```
 
 ## 第三方编码库
 
 图片转换 / 压缩用到：[jSquash](https://github.com/jamsinclair/jSquash)（mozjpeg、libwebp、libavif、oxipng 的 WASM 版，Apache-2.0）、[UPNG.js](https://github.com/photopea/UPNG.js)（MIT）、[UTIF.js](https://github.com/photopea/UTIF.js)（MIT）、[gifenc](https://github.com/mattdesl/gifenc)（MIT）。WASM 只在用到对应格式时才下载。
+
+二维码生成用到：[node-qrcode](https://github.com/soldair/node-qrcode)（MIT）、[bwip-js](https://github.com/metafloor/bwip-js)（MIT，选了 QR 以外的码制才加载）。
 
 ## 字体
 

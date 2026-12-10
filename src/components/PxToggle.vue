@@ -12,7 +12,7 @@ defineEmits(['update:modelValue'])
 </template>
 
 <style scoped>
-.px-toggle { display: flex; align-items: center; gap: 10px; margin-top: 8px; cursor: pointer; user-select: none }
+.px-toggle { position: relative; display: flex; align-items: center; gap: 10px; margin-top: 8px; cursor: pointer; user-select: none }
 .txt { flex: 1 }
 input { position: absolute; opacity: 0; pointer-events: none }
 .sw { width: 40px; height: 20px; border: var(--bd2); background: var(--white); padding: 2px; flex: none; box-shadow: 2px 2px 0 var(--ink) }
