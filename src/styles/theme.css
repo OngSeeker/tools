@@ -196,6 +196,7 @@ input[type=range] { width: 100%; accent-color: var(--ink) }
 mark.hit { background: var(--yellow); color: var(--ink); padding: 0 }
 mark.hit.cur { background: var(--orange); outline: 2px solid var(--ink) }
 
+/* 系统开了「减少动态效果」时关掉动画；节日装饰这类小动画加 keep-motion 类例外 */
 @media (prefers-reduced-motion: reduce) {
-  * { transition: none !important; animation: none !important }
+  *:not(.keep-motion, .keep-motion *) { transition: none !important; animation: none !important }
 }
