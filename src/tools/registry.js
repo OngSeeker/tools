@@ -94,4 +94,14 @@ export const tools = [
     color: 'var(--blue)',
     component: () => import('./char-check/CharCheck.vue'),
   },
+  {
+    id: 'timestamp',
+    name: '时间戳转换',
+    en: 'TIMESTAMP',
+    desc: '秒 / 毫秒 / 微秒 / 纳秒时间戳与日期互转，世界各地时间对照，落在历史节点上还会弹出那一刻的老照片',
+    tags: ['Unix', '时区', 'ISO 8601', '农历', '历史上的今天'],
+    icon: 'clock',
+    color: 'var(--orange)',
+    component: () => import('./timestamp/Timestamp.vue'),
+  },
 ]

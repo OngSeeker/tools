@@ -1,0 +1,134 @@
+{
+ "apollo": {
+  "author": "Neil Armstrong",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Aldrin_Apollo_11_original.jpg"
+ },
+ "bastille": {
+  "author": "Jean-Pierre Houël",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Prise_de_la_Bastille.jpg"
+ },
+ "berlin": {
+  "author": "Unknown photographer, Reproduction by Lear 21 at English Wikipedia.",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:West_and_East_Germans_at_the_Brandenburg_Gate_in_1989.jpg"
+ },
+ "blackhole": {
+  "author": "Event Horizon Telescope, uploader cropped and converted TIF to JPG",
+  "license": "CC BY 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Black_hole_-_Messier_87_crop_max_res.jpg"
+ },
+ "bomb": {
+  "author": "《人民画报》",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:1965-01_1964%E5%B9%B4_%E9%A6%96%E6%AC%A1%E5%8E%9F%E5%AD%90%E5%BC%B9%E7%88%86%E7%82%B8.jpg"
+ },
+ "dfh1": {
+  "author": "Brücke-Osteuropa",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:DFH-1_Satellite.jpg"
+ },
+ "gagarin": {
+  "author": "Arto Jousi / /Suomen valokuvataiteen museo / Alma Media / Uuden Suomen kokoelma; Restored by Adam Cuerden",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Yuri_Gagarin_(1961)_-_Restoration.jpg"
+ },
+ "hk": {
+  "author": "Bernard Spragg. NZ from Christchurch, New Zealand",
+  "license": "CC0",
+  "licenseUrl": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "source": "https://commons.wikimedia.org/wiki/File:Golden_Bauhinia_Square._Hong_Kong._(16034131277).jpg"
+ },
+ "iphone": {
+  "author": "ArnoldReinhold",
+  "license": "CC BY-SA 4.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/4.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Waiting_for_the_keynote_MacWorld_2007.agr.jpg"
+ },
+ "macau": {
+  "author": "US Department of State",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:PLA_Enter_Macau.jpg"
+ },
+ "olympics": {
+  "author": "Chris Greenberg",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:2008_Summer_Olympics_Opening_Ceremony_2.jpg"
+ },
+ "prc": {
+  "author": "Orihara1",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Mao_Proclaiming_New_China.JPG"
+ },
+ "sputnik": {
+  "author": "U.S. Air Force photo",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Sputnik_1.jpg"
+ },
+ "surrender": {
+  "author": "Army Signal Corps",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Surrender_of_Japan_-_USS_Missouri_(restored).jpg"
+ },
+ "sz5": {
+  "author": "中国新闻社",
+  "license": "CC BY 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Shenzhou_5_walkout_Yang_Liwei.png"
+ },
+ "titanic": {
+  "author": "Francis Godolphin Osbourne Stuart",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg"
+ },
+ "unix": {
+  "author": "Unknown authorUnknown author",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Ken_Thompson_and_Dennis_Ritchie--1973.jpg"
+ },
+ "usa": {
+  "author": "John Trumbull",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Declaration_of_Independence_(1819),_by_John_Trumbull.jpg"
+ },
+ "wright": {
+  "author": "John T. Daniels",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:First_flight2.jpg"
+ },
+ "wuchang": {
+  "author": "佚名",
+  "license": "Public domain",
+  "licenseUrl": "",
+  "source": "https://commons.wikimedia.org/wiki/File:Hubei_Military_Government.jpg"
+ },
+ "www": {
+  "author": "User:Coolcaesar at en.wikipedia",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "http://creativecommons.org/licenses/by-sa/3.0/",
+  "source": "https://commons.wikimedia.org/wiki/File:First_Web_Server.jpg"
+ },
+ "y2k": {
+  "author": "Bug de l'an 2000",
+  "license": "CC BY-SA 3.0",
+  "licenseUrl": "https://creativecommons.org/licenses/by-sa/3.0",
+  "source": "https://commons.wikimedia.org/wiki/File:Bug_de_l%27an_2000.jpg"
+ }
+}
