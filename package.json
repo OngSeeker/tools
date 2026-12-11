@@ -5,6 +5,7 @@
   "type": "module",
   "scripts": {
     "models": "node scripts/fetch-models.mjs",
+    "history": "node scripts/fetch-history.mjs",
     "predev": "npm run models",
     "dev": "vite",
     "prebuild": "npm run models",
